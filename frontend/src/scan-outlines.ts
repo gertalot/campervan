@@ -2,7 +2,8 @@ import type { ScanPaintPanel } from './scan-panels';
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, Mesh, MeshBasicMaterial, Path, Vector2 } from 'three';
 import profile from '../../data/scan-reference/window-outlines.json';
 import trimPanels from '../../data/scan-reference/trim-panel-outlines.json';
-import { scanFaceDirections, type FadePanel } from './vehicle-fade';
+import { windowPaintGroup } from './paint-target';
+import { scanFaceDirections } from './vehicle-fade';
 
 /** CAD millimetres. Each corner gives its projected intersection and the tangent lengths on its two edges. */
 function sampledOutline(corners: number[][], mirrorAt?: number) {
@@ -85,7 +86,6 @@ export function scanTrimPanels(referenceKey: string): ScanPaintPanel[] {
     const { name, direction } = profile;
     const directions = [scanFaceDirections[direction]];
     const geometry = panelGeometry(profile);
-    geometry.computeVertexNormals();
     const face = new Mesh(geometry, new MeshBasicMaterial({ side: DoubleSide, colorWrite: false, depthWrite: false }));
     face.material.forceSinglePass = true;
     face.name = name;
@@ -105,16 +105,16 @@ function panelGeometry({ centre, rim }: ScanOutline) {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(vertices.flat(), 3));
   geometry.setIndex(triangles);
+  geometry.computeVertexNormals();
   return geometry;
 }
 
-export function scanWindowPane(window: ScanWindow): FadePanel {
+export function scanWindowPane(window: ScanWindow): ScanPaintPanel {
   const glass = new MeshBasicMaterial({ color: '#739ead', opacity: 0.2, transparent: true,
     side: DoubleSide, depthWrite: false });
   glass.forceSinglePass = true;
   const pane = new Mesh(panelGeometry(window), glass);
   pane.name = window.name + ' pane';
-  pane.userData.campervanOverlay = true;
   pane.raycast = () => {};
-  return { face: pane, directions: [scanFaceDirections[window.direction]], overlayOpacity: glass.opacity };
+  return { target: windowPaintGroup, face: pane, directions: [scanFaceDirections[window.direction]], overlayOpacity: glass.opacity };
 }

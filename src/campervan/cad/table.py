@@ -127,7 +127,7 @@ def _homer_hinge_half(side: int) -> tuple[Compound, Part]:
     barrel.label, barrel.color = "Pivot barrel · approximate section", SILVER
     bridge = block("Centre link · schematic articulation", (pivot, 14, depth),
                    (min(0, side * pivot), -7, -depth))
-    # Nominal seats extend 6mm below the top, leaving 12mm of the 18mm pine.
+    # Nominal seats extend 6mm below the top face of each leaf.
     # They remain blind pockets and do not change the cutting silhouette.
     seat = blank.fuse(barrel, bridge)
     hardware = Compound(label="Fixed half" if side < 0 else "Folding half", children=[plate, barrel, bridge])

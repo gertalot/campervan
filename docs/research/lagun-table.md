@@ -1,12 +1,11 @@
 # Lagun laptop table
 
-Gert's current top has two **600 × 200 × 18mm plywood leaves**. The second leaf folds onto the first:
-200mm folded width and 400mm open width. The folded stack is 36mm thick; the flat open top is 18mm thick.
+Gert's current top has two **600 × 200 × 26mm solid hevea leaves**. The second leaf folds onto the first:
+200mm folded width and 400mm open width. The folded stack is 52mm thick; the flat open top is 26mm thick.
 The length remains editable. The table is for use with the bed retracted; remove it for sleeping.
 
-The tabletop uses the same 18mm Tigerply plywood stock as the bench frames. Its two leaves are grouped
-with those parts for sheet layouts; no separate laminated pine or bamboo panel is required. Finish both
-faces and edges, including hinge pockets. Grain follows the 600mm length.
+Cut both leaves side by side from one [SpecRite 2200 × 600 × 26mm hevea panel](https://trade.bunnings.co.nz/specrite-2200-x-600-x-26mm-hevea-multi-use-panel_p0447352?store=9489).
+Run the grain along the 600mm length. Finish both faces and edges, including the hinge pockets.
 
 Each leaf has 20mm plan-view corner radii and a 3mm round-over on its top and bottom perimeter edges. These
 design dimensions have controls in the sidebar. The cut list carries the rounded outlines; edge round-over
@@ -33,10 +32,10 @@ The CAD shows two tapered, countersunk Homer hinges in both table poses, with th
 of the tabletop length: 120mm from each end of the current 600mm top. Each half follows its timber leaf
 through the existing fold animation. The 114 × 42mm open footprint and 38mm pin width follow Fosters.
 The 3mm metal thickness, 4mm pivot offsets, 3mm barrel radii, taper, corner radii and hole pattern are visual
-approximations from the photograph. Nominal blind seats extend 6mm below the upper face, leaving 12mm of the 18mm pine beneath them. They provide
+approximations from the photograph. Nominal blind seats extend 6mm below the upper face, leaving 20mm of the 26mm hevea beneath them. They provide
 no drilling or routing template. The centre links follow the schematic seam pivot; their motion does not
-establish the physical dual-pin mechanism's clearance or required joint gap. The 36mm folded wood stack
-and nominal 113mm stored assembly remain the existing preview dimensions. Final load capacity, locations,
+establish the physical dual-pin mechanism's clearance or required joint gap. The 52mm folded wood stack
+and nominal 129mm stored assembly remain the existing preview dimensions. Final load capacity, locations,
 recess geometry and fixings still need establishing on the hardware.
 
 ## Model and controls
@@ -73,8 +72,8 @@ would be fastened; it does not add a sliding mechanism. The wood moves relative 
 rotation still rotates both together. The mounting joints and through-fixings still need designing.
 
 Both rotations cover 360°. Height is 620–780mm above the finished wooden floor, initially 700mm for each pose.
-At the selected 18mm top thickness, that range keeps the 500mm upright engaged across the full fixed bracket
-height, 180–350mm above the floor. Tabletop length, folded width and timber thickness are shared. Changing those
+The CAD adjusts the upright position for the selected tabletop thickness.
+Both poses use the same tabletop length, folded width and timber thickness. Changing those
 dimensions uses normal **Apply** and regeneration.
 
 The **Stowed** group shows the folded tabletop, with the arm still attached to its tabletop pivot and swung
@@ -107,13 +106,13 @@ and has been rejected. Cab clearance, bed-frame travel and the restraint geometr
 plate's dovetail channel and that the furniture bracket stays installed. Their
 [installation-clearance diagram](https://lagunusa.com/product-details/) labels dimension H, underside of arm to
 upper face of the standard tabletop plate, as approximately **3 inches (76.2mm)**, and identifies H plus tabletop
-thickness as the storage clearance. With two 18mm leaves folded together, that gives **112.2mm**, approximately
-**11.2cm**. The CAD uses the manufacturer's nominal 30mm fitting plus 47mm arm: **113mm including the timber**.
+thickness as the storage clearance. With two 26mm leaves folded together, that gives **128.2mm**, approximately
+**12.8cm**. The CAD uses the manufacturer's nominal 30mm fitting plus 47mm arm: **129mm including the timber**.
 The upright lies alongside the arm, so its full length is not added to that thickness.
 
 The [standalone standard TMP photograph](https://lagunusa.com/wp-content/uploads/2024/06/tmp.jpg) also labels
 76.2mm from the tabletop face to the projecting pin tip. Separating the arm and upright therefore leaves about
-112mm overall thickness for the folded top and its fixed fitting. The 30mm drawing dimension covers the extrusion
+128mm overall thickness for the folded top and its fixed fitting. The 30mm drawing dimension covers the extrusion
 profile. The current simplified CAD assigns the tabletop pin to the arm group; it does not establish the physical
 envelope of a top stored without its arm. The storage assessment retains the projecting pin.
 
@@ -145,15 +144,15 @@ centres. Existing illustrative representations of those parts remain unverified 
 The overall hardware model must not be described as dimensionally exact.
 
 [Lagun USA's product dimensions](https://lagunusa.com/product-details/) give an assembled bottom-of-leg to
-tabletop-plate height of approximately 23 inches, or 584mm. Adding the 18mm fixed leaf makes 602mm; the model's
-upright bottom is therefore the selected open tabletop height minus 602mm. The source explicitly describes its
+tabletop-plate height of approximately 23 inches, or 584mm. Adding the 26mm fixed leaf makes 610mm; the model's
+upright bottom is therefore the selected open tabletop height minus 610mm. The source explicitly describes its
 installation-clearance measurements as approximate; the model's corresponding vertical joint placement is
 approximate too. Another supplied promotional image rounds the under-arm-to-plate stack to 80mm.
 
 [Lagun USA's installation instructions](https://lagunusa.com/instructions/) specify a minimum tabletop thickness
 of 5/8 inch, approximately 15.9mm, for their screw-mounted arrangement. This is that supplier's installation
-guidance. The current top uses two 18mm pine leaves, above that published minimum. For 18mm stock, their stated half-depth
-engagement means at least 9mm into the timber; allow for the plate thickness when selecting screws.
+guidance. The current top uses two 26mm hevea leaves, above that published minimum. For 26mm stock, their stated half-depth
+engagement means at least 13mm into the timber; allow for the plate thickness when selecting screws.
 
 The model helps compare reach, proportions and clearances. It does not establish the strength of either plywood
 mount or prevent the table from being rotated into furniture, a person or the vehicle.

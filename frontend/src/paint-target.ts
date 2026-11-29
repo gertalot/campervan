@@ -3,6 +3,7 @@ import { categories } from './visibility';
 const bed = '/Campervan/Long bench';
 const lid = `${bed}/Hinged lid`;
 const table = '/Campervan/Laptop table';
+export const windowPaintGroup = 'Windows';
 
 // The slat roots come first because the cross-bench frame also contains its fixed slats.
 const paintGroups: Record<string, string[]> = {
@@ -35,7 +36,8 @@ export function paintTarget(path: string): string | null {
     return path.endsWith('/Foam/Core') ? 'Cushions' : null;
   }
   if (under(path, categories.vehicle[0])) {
-    if (/\/(Rear window|Window glass|Cushion|Integrated backrest and headrest)(?:\/|$)/.test(path)) return null;
+    if (path.endsWith('/Window glass')) return windowPaintGroup;
+    if (/\/(Rear window|Cushion|Integrated backrest and headrest)(?:\/|$)/.test(path)) return null;
     if (path.endsWith('/Floor outline') || path.endsWith('/Clear opening')) return null;
   }
   for (const [group, roots] of Object.entries(paintGroups)) {

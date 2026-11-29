@@ -351,9 +351,27 @@
     "price_nzd": 75.67,
     "sale_unit": "pair",
     "pack_quantity": 2,
-    "specification": "HOM006136. Two stainless steel dual-pin folding-table hinges. Fosters specifies horizontal tabletop support and a 180° fold-over action. Published open length 114mm, maximum width 42mm, pin width 38mm. Steel grade, metal thickness, central recess depth, fixing sizes, joint gap and load rating are unpublished; transfer the actual hinge recesses and select fixing lengths for the 18mm pine leaves before machining.",
+    "specification": "HOM006136. Two stainless steel dual-pin folding-table hinges. Fosters specifies horizontal tabletop support and a 180° fold-over action. Published open length 114mm, maximum width 42mm, pin width 38mm. Steel grade, metal thickness, central recess depth, fixing sizes, joint gap and load rating are unpublished; transfer the actual hinge recesses and select fixing lengths for the actual tabletop leaves before machining.",
     "availability": "Fosters live product data shows in stock for online ordering. Wellington collection not confirmed.",
     "checked": "2026-10-27"
+  },
+  {
+    "id": "specrite-hevea-26-2200-600",
+    "face_colour": "#CBB89C",
+    "name": "SpecRite solid hevea panel · 2200 × 600 × 26mm",
+    "supplier": "Bunnings NZ",
+    "url": "https://trade.bunnings.co.nz/specrite-2200-x-600-x-26mm-hevea-multi-use-panel_p0447352?store=9489",
+    "kind": "sheet",
+    "dimensions": {
+      "length": 2200,
+      "width": 600,
+      "thickness": 26
+    },
+    "price_nzd": 125,
+    "sale_unit": "panel",
+    "specification": "I/N 0447352. Kiln-dried, glued solid hevea hardwood.",
+    "availability": "Lyall Bay: in stock · Aisle 5, Bay 15",
+    "checked": "2026-11-26"
   },
   {
     "id": "specrite-pine-18-1200-600",

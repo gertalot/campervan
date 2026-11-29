@@ -32,7 +32,8 @@ The viewer mirrors the ceiling about X = 750 mm. Near mid-length, the centre sit
 The rise varies along the van. **See inside** fades the ceiling with the roof.
 `data/scan-reference/ceiling-trim.json` identifies the scan faces to replace and the edge to join to the new ceiling.
 The replacement ceiling covers both Velcro strap locations. The viewer omits the scanned straps.
-The colour scan shows five cargo windows with blue-grey panes (`#739EAD`) at 20% opacity.
+The five cargo windows share one paint finish across the CAD and scan views.
+Their default scan finish is blue-grey (`#739EAD`) at 20% opacity.
 **See inside** fades each pane with its wall.
 The scan shows dark trim panels above both wheel arches, on both sliding doors, and on the rear hatch.
 `data/scan-reference/trim-panel-outlines.json` records their profiles from the colour scan.
@@ -1205,8 +1206,8 @@ they fade to 25% opacity only when viewed from the front. Fully opaque panels us
 depth so their interior surfaces hide exterior faces. Fading panels use the transparent pass without writing depth;
 opaque panels stay out of its camera-dependent sorting. This follows Three.js's
 [opaque/transparent rendering behaviour](https://threejs.org/docs/pages/Material.html).
-Side-window glass is tinted with 30% opacity (70% transparency), and the rear hatch glass is fully
-transparent. See inside further fades the side glass on the near side. Visibility states and furniture materials
+The default CAD finish uses 30% opacity for the side windows and 0% for the rear hatch glass.
+See inside further fades the glass on the near side. Visibility states and furniture materials
 remain unchanged. The toggle defaults on and persists as `campervan.see-inside` in localStorage.
 New geometry reattaches the effect. Turning it off makes the vehicle body and outlines 100% opaque while preserving
 the side-window tint and clear rear glass; solid faces write depth. This is reapplied before each render so refreshes,
@@ -1399,24 +1400,24 @@ frontend/src/pillows.ts and update in the browser without CAD regeneration.
 `Laptop table` is a furniture-local assembly from `cad/table.py`, mirrored with the benches and cabinet. It contains
 the `Bench mount` display group with live height, arm swivel, tabletop rotation, fold and mounting-offset controls.
 The cabinet mount has been removed. The Table position selector switches between Bench mount and Stowed without
-regeneration. Stowed shows the folded pine with the detached upright beside the arm beneath the tabletop.
+regeneration. Stowed shows the folded hevea top with the detached upright beside the arm beneath the tabletop.
 The fixed bracket and plywood backing follow the Long bench visibility switch. Stowed has its own live XYZ and facing controls;
 the arm automatically points towards the displaced tabletop, flipping 180° when the offset changes sides.
 The default aisle position is a preview pending a storage-location decision. The two display
 poses share component builders and one mount offset. The duplicate stowed geometry is excluded from the cut
-list and its tabletop leaves link to the working pose's cutting entries. Nominal packed thickness is 113mm
-(36mm pine + 30mm fitting + 47mm arm); actual handles and the storage channel remain unmeasured.
+list and its tabletop leaves link to the working pose's cutting entries. Nominal packed thickness is 129mm
+(52mm hevea + 30mm fitting + 47mm arm); actual handles and the storage channel remain unmeasured.
 The bench mount attaches to the long box's aisle wall on an 18 × 97mm plywood pad spanning floor to box top
 (currently 364mm high). The moving frame is shortened 102mm at its cab end, leaving 5mm beside the mounting pad throughout sideways travel. Slats stay unchanged.
-The tabletop has two 600 × 200 × 18mm plywood leaves with rounded corners and perimeter round-over.
-It folds from 400mm open width to a 200mm-wide, 36mm-thick stack. The long-edge hinge rotates above the fixed
+The tabletop has two 600 × 200 × 26mm solid hevea leaves with rounded corners and perimeter round-over.
+It folds from 400mm open width to a 200mm-wide, 52mm-thick stack. The long-edge hinge rotates above the fixed
 leaf. Two selected Homer HOM006136 hinges appear in both table poses, with centres at 20% and 80% along
 the seam. Their 114 × 42mm open footprint and 38mm pin width follow the supplier; thickness, pivot spacing,
 barrel section, taper and countersunk holes are photo-based approximations. Each half follows its leaf
 through the existing schematic fold. Nominal blind seats prevent metal/wood overlap without changing the
 cutting silhouette. The hardware groups contribute no wood or extra hinge purchases to the cut list.
-Actual recesses, joint gap and fixing details remain unmeasured. The two leaves have separate cutting profiles on
-the same 18mm plywood stock as the bench frames, so their pieces share sheet layouts. There is one Lagun kit. The current
+Actual recesses, joint gap and fixing details remain unmeasured. Both leaves fit on one 2200 × 600 × 26mm
+hevea panel. There is one Lagun kit. The current
 official tabletop mount is 240 × 200mm with 30mm overall profile depth. Its 240mm axis follows the tabletop length.
 Offset previews move the wood relative to the fixed mount; they do not add a sliding mechanism. Published
 dimensions and unverified hardware details are recorded in [Lagun table](research/lagun-table.md).

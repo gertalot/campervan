@@ -204,10 +204,11 @@ export function createPaintSurface(groups: Record<string, unknown>, groupFor: (p
       entries = model.concat(panels.map(panel => {
         const showBase = panel.face.material.colorWrite;
         return {
-          path: panel.target, target: panel.target, object: panel.face, front: panel.face, faces: [faceFinish(panel.face)], alpha: 1,
+          path: panel.target, target: panel.target, object: panel.face, front: panel.face,
+          faces: [faceFinish(panel.face)], alpha: panel.overlayOpacity ?? 1,
           setFinish(swatch?: PaintSwatch) {
             panel.face.material.colorWrite = showBase || Boolean(swatch);
-            panel.finishOpacity = swatch?.opacity ?? 1;
+            panel.finishOpacity = swatch?.opacity;
           },
         };
       }));

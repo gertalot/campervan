@@ -75,10 +75,8 @@ ROLES = [
         name="Tabletop panel",
         kind="sheet",
         fields={"thickness": "table_ply_thickness_mm"},
-        default_product_id="tigerply-18",
-        note="Two 600 × 200 × 18mm plywood leaves share the existing 18mm frame-plywood stock. "
-        "Grain follows the 600mm length. Folded wood stack is 36mm. Finish both faces, edges and hinge pockets. "
-        "The rear cross-bench mounting frame shares frame plywood.",
+        default_product_id="specrite-hevea-26-2200-600",
+        note="Cut both leaves side by side with the grain along their length. Finish both faces, edges and hinge pockets.",
     ),
     MaterialRole(
         id="lagun",
@@ -96,7 +94,7 @@ ROLES = [
         kind="hardware",
         fields={},
         quantity=2,
-        note="Two Homer HOM006136 hinges, supplied as one pair, for the 18mm pine leaves. "
+        note="Two Homer HOM006136 hinges, supplied as one pair, for the folding tabletop. "
         "Fosters specifies horizontal support and a 180° fold-over action. "
         "Hinge positions, capacity, mortises, joint gap and fixings remain unconfirmed.",
     ),
@@ -125,7 +123,6 @@ ROLES = [
 for role in ROLES:
     role.default_product_id = {
         "frames": "tigerply-18",
-        "table-plywood": "tigerply-18",
         "table-hinges": "homer-table-hinge-pair",
         "cabinet-frames": "pinetrim-40-18-1800",
         "cabinet-partitions": "tigerply-okoume-4",

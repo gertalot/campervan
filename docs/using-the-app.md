@@ -170,6 +170,7 @@ A new paint change clears redo. Existing finishes in an older project form the s
 Skins, shelves, slats, cabinet frames, doors and bench frames each share a finish.
 The door finish covers the plywood flaps and fixed fronts. Hinges, stays, chains, catches and their fasteners keep their metal finish.
 Click the long seat, wall backrest, or cross seat to paint all three cushions in one step.
+Click a windowpane to apply the same colour, texture and opacity to all five cargo windows in the CAD and scan views.
 To paint a photographed trim panel, show the colour scan and click the panel with the paint bucket.
 Each of the five panels has its own finish. Undo the first paint change on a panel to see its original scan colour.
 With the colour scan visible, click the timber ceiling to apply one colour or texture across its curved surface.

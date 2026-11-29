@@ -107,7 +107,7 @@ export function createVehicleFade() {
     const hidden = near > 0.5 || entry.maxOpacity === 0;
     if (entry.scan) entry.scan.pickable = !hidden;
     else skipPicking(entry, hidden);
-    const opacity = entry.maxOpacity * (entry.scan?.finishOpacity ?? 1) * (1 - near * entry.fadeAmount);
+    const opacity = entry.maxOpacity * (entry.scan?.finishOpacity ?? entry.scan?.overlayOpacity ?? 1) * (1 - near * entry.fadeAmount);
     for (const { material, edge } of entry.materials) {
       setOpacity(material, edge ? edgeOpacity : opacity, edge);
     }
@@ -150,7 +150,7 @@ export function createVehicleFade() {
         const { face, directions, overlayOpacity } = panel;
         return {
           group: face, face, directions, skipPick: false, vehicle: false, fadeAmount: 1, scan: panel,
-          maxOpacity: opacity > 0 ? overlayOpacity ?? opacity : 0,
+          maxOpacity: opacity > 0 && overlayOpacity !== undefined ? 1 : opacity,
           materials: (Array.isArray(face.material) ? face.material : [face.material]).map(material => ({ material, edge: false })),
         };
       });

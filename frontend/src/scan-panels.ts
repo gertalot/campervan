@@ -108,12 +108,12 @@ export function createScanPanels(source: Object3D, referenceKey: string) {
   const scanFaces = panels.slice();
   const trim = scanTrimPanels(referenceKey);
   const panes = windows.map(scanWindowPane);
-  for (const panel of [...panes, ...trim]) {
+  const paintPanels = [...panes, ...trim];
+  for (const panel of paintPanels) {
     root.add(panel.face);
     panels.push(panel);
   }
-  const paintPanels = ceiling ? [...trim, ceiling.panel] : trim;
-  const sampleFaces = [...scanFaces, ...panes];
+  if (ceiling) paintPanels.push(ceiling.panel);
   root.updateMatrixWorld(true);
   const worldBox = new Box3(), entry = new Vector3();
   const hits: Intersection[] = [];
@@ -140,7 +140,7 @@ export function createScanPanels(source: Object3D, referenceKey: string) {
       const far = ray.far;
       ray.far = Math.min(far, sample ? distance : ray.ray.origin.distanceTo(nearest!.point));
       try {
-        for (const panel of sample ? sampleFaces : scanFaces) {
+        for (const panel of scanFaces) {
           const { face } = panel;
           if (sample && !panel.pickable) continue;
           if (face === pickedFace) continue;

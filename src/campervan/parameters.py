@@ -187,9 +187,9 @@ class Parameters(BaseModel):
         json_schema_extra={"unit": "mm", "group": ["Laptop table"]},
     )
     table_ply_thickness_mm: float = Field(
-        default=18,
+        default=26,
         gt=0,
-        le=25,
+        le=26,
         title="Tabletop thickness",
         json_schema_extra={"unit": "mm", "group": ["Laptop table"]},
     )
