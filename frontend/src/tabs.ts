@@ -1,6 +1,13 @@
+import { createPlanDropdown } from './plan-dropdown';
 import { isStaticSite } from './site-runtime';
 
-export type Tab = 'cad' | 'scan' | 'bom' | 'plan' | 'cuts' | 'apriltags' | 'floor-pattern' | 'inspiration';
+export const jigs = [
+  { slug: 't-square-track', tab: 'jigs/t-square-track', title: 'T-Square Track', prefix: 'sled', storage: 'track-saw' },
+  { slug: 'track-saw', tab: 'jigs/track-saw', title: 'Track Saw', prefix: 'long-saw', storage: 'track-saw-long' },
+  { slug: 'parallel-guide', tab: 'jigs/parallel-guide', title: 'Parallel Guide', prefix: 'parallel', storage: 'parallel-guide' },
+] as const;
+export type Jig = typeof jigs[number];
+export type Tab = Jig['tab'] | 'cad' | 'scan' | 'bom' | 'plan' | 'cuts' | 'apriltags' | 'floor-pattern' | 'inspiration';
 const tabs: readonly Tab[] = isStaticSite ? ['cad', 'bom', 'cuts', 'floor-pattern']
   : ['cad', 'bom', 'plan', 'cuts', 'apriltags', 'floor-pattern', 'inspiration'];
 type Listener = (tab: Tab, role?: string) => void;
@@ -12,7 +19,8 @@ export function onTab(listener: Listener) {
   return () => { listeners.delete(listener); };
 }
 export function showTab(tab: Tab, role?: string, history = true) {
-  if (!tabs.includes(tab)) { tab = 'cad'; role = undefined; }
+  const jig = jigs.find(item => item.tab === tab);
+  if (!jig && !tabs.includes(tab)) { tab = 'cad'; role = undefined; }
   current = tab; currentRole = role;
   for (const name of tabs) {
     const panel = document.getElementById(`${name}-panel`)!;
@@ -20,8 +28,10 @@ export function showTab(tab: Tab, role?: string, history = true) {
     else panel.hidden = name !== tab;
     document.getElementById(`${name}-tab`)!.setAttribute('aria-pressed', String(name === tab));
     document.getElementById(`${name}-tab`)!.setAttribute('aria-selected', String(name === tab));
-    document.getElementById(`${name}-tab`)!.tabIndex = name === tab ? 0 : -1;
+    document.getElementById(`${name}-tab`)!.tabIndex = name === tab || (jig && name === 'cad') ? 0 : -1;
   }
+  for (const item of jigs) document.getElementById(`${item.slug}-panel`)!.hidden = item !== jig;
+  document.getElementById('jigs-menu')!.classList.toggle('active-view', !!jig);
   document.getElementById('workspace')!.classList.toggle('show-bom', tab !== 'cad');
   if (history) {
     const path = tab === 'bom' && role ? `/bom/${encodeURIComponent(role)}` : `/${tab}`;
@@ -32,8 +42,18 @@ export function showTab(tab: Tab, role?: string, history = true) {
   listeners.forEach(fn => fn(tab, role));
 }
 export function setupTabs() {
-  const navigation = document.querySelector('nav[aria-label="Project views"]')!;
-  navigation.setAttribute('role', 'tablist');
+  const trigger = document.getElementById('jigs-menu')!;
+  const menu = createPlanDropdown();
+  const openJigs = (initial: 'first' | 'last' = 'first') => menu.open({
+    label: 'Jigs', trigger, initial, className: 'plan-file-dropdown',
+    items: jigs.map(jig => ({ label: jig.title, group: 'Jigs', run: () => showTab(jig.tab) })),
+  });
+  trigger.onclick = () => openJigs();
+  trigger.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault(); openJigs(event.key === 'ArrowUp' ? 'last' : 'first');
+    }
+  });
   for (const tab of tabs) {
     const button = document.getElementById(`${tab}-tab`)!;
     button.setAttribute('role', 'tab');
@@ -53,6 +73,9 @@ export function setupTabs() {
   }
   const restore = () => {
     const path = isStaticSite ? location.hash.slice(1) : location.pathname;
+    menu.close();
+    const jig = jigs.find(item => path.replace(/\/$/, '') === `/${item.tab}`);
+    if (jig) { showTab(jig.tab, undefined, false); return; }
     const match = path.match(/^\/(cad|scan|bom|plan|cuts|apriltags|floor-pattern|inspiration)(?:\/([^/]+))?\/?$/);
     const requested = (match?.[1] as Tab) ?? 'cad';
     showTab(requested, match?.[2] ? decodeURIComponent(match[2]) : undefined, false);

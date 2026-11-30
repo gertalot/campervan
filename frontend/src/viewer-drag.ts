@@ -8,11 +8,8 @@ import { createTableDrag } from './table-drag';
 import { hasActiveTool, type PieceViewer } from './viewer-pieces';
 import { highlightPiece } from './viewer-highlight';
 
-export interface Track {
-  path: string; axis: 'x' | 'y' | 'z'; kind?: 'rotation' | 'translation'; travel?: number;
-  keyframes?: [number, number][]; interpolation?: 'linear' | 'step';
-}
-export interface Motion { position: number; tracks: Track[] }
+import type { Motion, Track } from './viewer-motion';
+
 export interface DragSnapshot { positions: Record<string, number> }
 export interface DragHost {
   viewer(): PieceViewer | undefined;
@@ -160,6 +157,15 @@ export function createViewerDrag(container: HTMLElement, host: DragHost) {
       return { kind: 'table', path: TABLE_ARM, label: 'Steer table', group: groups[TABLE_ARM], point: hit.point };
     }
     for (const [field, motion] of Object.entries(host.motions())) {
+      if (motion.drag) {
+        const track = motion.tracks[0];
+        const group = groups[track.path];
+        if (group && motion.drag.paths.some(path => under(hit.path, path))) {
+          return { kind: track.kind === 'rotation' ? 'hinge' : 'linear', field, track, path: track.path,
+            label: motion.drag.label, group, point: hit.point };
+        }
+        continue;
+      }
       const track = motion.tracks.find(item => under(hit.path, item.path)
         && (field !== 'bed_lid_open_percent' || item.kind === 'rotation')); if (!track) continue;
       const group = groups[track.path]; if (!group) continue;

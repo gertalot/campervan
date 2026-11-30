@@ -16,6 +16,15 @@ The model uses parametric Python geometry built with [build123d](https://github.
 | Cut list | See individual pieces and sheet layouts, allowing for kerf, grain direction and available stock. |
 | AprilTags | Generate a PDF of unique 36h11 tags, automatically fitted to the selected paper and print dimensions. |
 | Inspiration | Browse photos of Twin Peaks-themed rooms and DIY van interiors. Each photo links to its source. |
+| Jigs → T-Square Track | Inspect the DeWalt saw and the 500 mm track with its 250 mm square fence. Use a slider or drag the handle to plunge, the baseplate to lift, or either runner to slide. |
+| Jigs → Track Saw | Select a 1,220 or 2,500 mm track. Inspect the laminate joints and the two layers of the guide rib. |
+| Jigs → Parallel Guide | Adjust the fence for finished strips up to 500 mm wide. Lift the sled to see the guide rib. |
+
+**Jigs** opens a menu. Use Enter or Space to open it. Escape closes it and returns focus to **Jigs**.
+The menu uses the existing project dropdown. [W3C menu button guidance](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/)
+
+The saw uses the right edge of the baseplate as its reference. The 40 mm offset refers to the blade centreline.
+See the [saw dimensions and photo estimates](docs/cad-model.md#t-square-track).
 
 Double-click a wooden piece to find it in the other view: CAD to cut list, or cut list to CAD.
 

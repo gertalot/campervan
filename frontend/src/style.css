@@ -31,29 +31,29 @@ h2 { margin: 0 0 4px; font-size: 11px; font-weight: 500; color: #929aa6; }
 p { margin: 0; }
 #live-controls { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #34373e; }
 #live-controls:empty { display: none; }
-#camera-controls { margin: 0 0 12px; padding: 0 0 10px; border: 0; border-bottom: 1px solid #34373e; }
-#camera-controls legend { margin-bottom: 5px; padding: 0; font-size: 11px; color: #929aa6; }
-#camera-controls label { display: block; }
-#camera-controls output { float: right; }
-#camera-controls input[type="range"] { display: block; width: 100%; margin: 6px 0; accent-color: #8bb7e8; }
-#camera-controls small { color: #929aa6; }
-#visibility { margin: 0 0 12px; padding: 0 0 10px; border: 0; border-bottom: 1px solid #34373e; }
-#visibility legend { margin-bottom: 5px; padding: 0; font-size: 11px; color: #929aa6; }
-#camera-controls .see-inside { display: flex; align-items: center; gap: 4px; margin-top: 6px; cursor: pointer; }
-#camera-controls .see-inside input { width: 12px; height: 12px; margin: 0; accent-color: #8bb7e8; }
-#visibility ul { list-style: none; margin: 0; padding: 0; }
-#visibility ul ul { margin-left: 15px; border-left: 1px solid #34373e; }
-#visibility li { position: relative; }
-#visibility summary, #visibility label { display: block; margin-right: 25px; padding: 3px 0 3px 16px;
+.camera-controls { margin: 0 0 12px; padding: 0 0 10px; border: 0; border-bottom: 1px solid #34373e; }
+.camera-controls legend { margin-bottom: 5px; padding: 0; font-size: 11px; color: #929aa6; }
+.camera-controls label { display: block; }
+.camera-controls output { float: right; }
+.camera-controls input[type="range"] { display: block; width: 100%; margin: 6px 0; accent-color: #8bb7e8; }
+.camera-controls small { color: #929aa6; }
+.model-visibility { margin: 0 0 12px; padding: 0 0 10px; border: 0; border-bottom: 1px solid #34373e; }
+.model-visibility legend { margin-bottom: 5px; padding: 0; font-size: 11px; color: #929aa6; }
+.camera-controls .see-inside { display: flex; align-items: center; gap: 4px; margin-top: 6px; cursor: pointer; }
+.camera-controls .see-inside input { width: 12px; height: 12px; margin: 0; accent-color: #8bb7e8; }
+.model-visibility ul { list-style: none; margin: 0; padding: 0; }
+.model-visibility ul ul { margin-left: 15px; border-left: 1px solid #34373e; }
+.model-visibility li { position: relative; }
+.model-visibility summary, .model-visibility label { display: block; margin-right: 25px; padding: 3px 0 3px 16px;
   line-height: 18px; cursor: pointer; }
-#visibility summary { position: relative; list-style: none; }
-#visibility summary::-webkit-details-marker { display: none; }
-#visibility summary::before { content: '▸'; position: absolute; left: 3px; color: #aab3c0; }
-#visibility details[open] > summary::before { content: '▾'; }
-#visibility .group-visibility { position: absolute; top: 0; right: 0; width: 24px; height: 24px;
+.model-visibility summary { position: relative; list-style: none; }
+.model-visibility summary::-webkit-details-marker { display: none; }
+.model-visibility summary::before { content: '▸'; position: absolute; left: 3px; color: #aab3c0; }
+.model-visibility details[open] > summary::before { content: '▾'; }
+.model-visibility .group-visibility { position: absolute; top: 0; right: 0; width: 24px; height: 24px;
   display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: #c9d1db; }
-#visibility .group-visibility:hover, #visibility summary:hover, #visibility label:hover { background: #34373e; }
-#visibility .group-visibility[data-masked] svg { opacity: 0.45; }
+.model-visibility .group-visibility:hover, .model-visibility summary:hover, .model-visibility label:hover { background: #34373e; }
+.model-visibility .group-visibility[data-masked] svg { opacity: 0.45; }
 #scan-reference { margin: 0 0 16px; padding: 0 0 12px; border: 0; border-bottom: 1px solid #34373e; }
 #scan-reference legend { padding: 0; margin-bottom: 8px; color: #aab3c0; }
 #scan-reference .reference-toggle { display: flex; align-items: center; gap: 6px; margin: 8px 0; }
@@ -143,26 +143,26 @@ aside button:hover { background: #3a424d; }
 aside button:focus-visible, aside input:focus-visible, summary:focus-visible { outline: 1px solid #8bb7e8; outline-offset: 2px; }
 .feedback { margin-top: auto; padding-top: 16px; font-size: 11px; color: #929aa6; overflow-wrap: anywhere; }
 #error { margin-top: 6px; color: #f09a91; }
-:is(#viewer, #scan-viewer) { position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0;
+:is(.model-viewport, #scan-viewer) { position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0;
   overflow: hidden; background: #202225; }
-:is(#viewer, #scan-viewer) .tcv_cad_viewer { margin: 0; }
-:is(#viewer, #scan-viewer) .tcv_cad_view { margin: 0; }
-:is(#viewer, #scan-viewer) :is(.tcv_cad_navigation, .tcv_animation, .tcv_animation_control,
+:is(.model-viewport, #scan-viewer) .tcv_cad_viewer { margin: 0; }
+:is(.model-viewport, #scan-viewer) .tcv_cad_view { margin: 0; }
+:is(.model-viewport, #scan-viewer) :is(.tcv_cad_navigation, .tcv_animation, .tcv_animation_control,
   .tcv_filter_menu, .tcv_tick_size) { display: none !important; }
-:is(#viewer, #scan-viewer) .tcv_cad_toolbar { display: flex !important; height: 32px !important; min-height: 32px;
+:is(.model-viewport, #scan-viewer) .tcv_cad_toolbar { display: flex !important; height: 32px !important; min-height: 32px;
   margin: 0; padding: 0 4px; border: 0; border-bottom: 1px solid #34373e; border-radius: 0; }
-:is(#viewer, #scan-viewer) .tcv_cad_toolbar > :not([data-campervan-control]) { display: none !important; }
-:is(#viewer, #scan-viewer) .tcv_cad_toolbar > [data-campervan-control] { display: inline-block !important; }
-#viewer .tcv_cad_toolbar > .cad-piece-controls { display: inline-flex !important; margin-left: 6px;
+:is(.model-viewport, #scan-viewer) .tcv_cad_toolbar > :not([data-campervan-control]) { display: none !important; }
+:is(.model-viewport, #scan-viewer) .tcv_cad_toolbar > [data-campervan-control] { display: inline-block !important; }
+:is(.model-viewport, #scan-viewer) .tcv_cad_toolbar > .cad-piece-controls { display: inline-flex !important; margin-left: 6px;
   padding-left: 6px; border-left: 1px solid #737780; }
-#viewer .cad-piece-button { color: var(--tcv-font-color); cursor: pointer; }
-#viewer .cad-piece-button svg { display: block; width: 21px; height: 21px; margin: auto; }
-#viewer .cad-piece-button:disabled { opacity: 0.4; cursor: default; }
-#viewer .cad-piece-button:focus-visible { outline: 2px solid #8bb7e8; outline-offset: -2px; border-radius: 4px; }
-#viewer .cad-human-controls .is-active { color: #29dbf0; background: #25444b; }
+.model-viewport .cad-piece-button { color: var(--tcv-font-color); cursor: pointer; }
+.model-viewport .cad-piece-button svg { display: block; width: 21px; height: 21px; margin: auto; }
+.model-viewport .cad-piece-button:disabled { opacity: 0.4; cursor: default; }
+.model-viewport .cad-piece-button:focus-visible { outline: 2px solid #8bb7e8; outline-offset: -2px; border-radius: 4px; }
+.model-viewport .cad-human-controls .is-active { color: #29dbf0; background: #25444b; }
 #viewer.cad-can-drag canvas { cursor: grab !important; }
 #viewer.cad-is-dragging canvas { cursor: grabbing !important; }
-#viewer.cad-human-view canvas { cursor: crosshair !important; }
+.model-viewport.cad-human-view canvas { cursor: crosshair !important; }
 #viewer.cad-painting canvas { cursor: crosshair !important; }
 .cad-human-hint { position: absolute; bottom: 12px; left: 12px; right: 12px; z-index: 8;
   width: fit-content; max-width: calc(100% - 24px); pointer-events: none; border-radius: 4px;
@@ -172,14 +172,14 @@ aside button:focus-visible, aside input:focus-visible, summary:focus-visible { o
   padding: 6px 9px; border: 1px solid #48717a; border-radius: 4px; background: #17282eed; color: #e0faff;
   font: 12px/1.4 system-ui, sans-serif; box-shadow: 0 2px 8px #0005; }
 .cad-drag-hint[hidden] { display: none; }
-#viewer .tcv_cad_toolbar > :has(.tcv_button_reset),
-#viewer .tcv_cad_toolbar > :has(.tcv_button_distance) {
+.model-viewport .tcv_cad_toolbar > :has(.tcv_button_reset),
+.model-viewport .tcv_cad_toolbar > :has(.tcv_button_distance) {
   margin-left: 6px; padding-left: 6px; border-left: 1px solid #737780;
 }
-#sidebar-resizer { cursor: col-resize; touch-action: none; background: #292d33; }
-#sidebar-resizer:hover, #sidebar-resizer:focus-visible { background: #8bb7e8; outline: none; }
+.sidebar-resizer { cursor: col-resize; touch-action: none; background: #292d33; }
+.sidebar-resizer:hover, .sidebar-resizer:focus-visible { background: #8bb7e8; outline: none; }
 .resizing-sidebar, .resizing-sidebar * { cursor: col-resize !important; user-select: none; }
-.resizing-sidebar #viewer { pointer-events: none; }
+.resizing-sidebar .model-viewport { pointer-events: none; }
 .view-cube { position: absolute; top: 38px; right: 8px; width: 112px; height: 112px; z-index: 5;
   touch-action: none; user-select: none; cursor: grab; }
 .view-cube:active { cursor: grabbing; }
@@ -195,7 +195,7 @@ header button { border: 0; border-bottom: 2px solid transparent; background: tra
   color: #aab3c0; padding: 0 12px; font: inherit; cursor: pointer; }
 header button[aria-pressed="true"] { color: #eef3fa; border-bottom-color: #8bb7e8; }
 #workspace { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; }
-#cad-panel { display: grid; grid-template-columns: var(--sidebar-width, 280px) 5px minmax(0, 1fr);
+.cad-workspace:not([hidden]) { display: grid; grid-template-columns: var(--sidebar-width, 280px) 5px minmax(0, 1fr);
   grid-area: 1 / 1; min-height: 0; min-width: 0; }
 #scan-panel { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr);
   min-width: 0; min-height: 0; background: #202225; }
@@ -697,3 +697,9 @@ aside input[readonly] { color: #aab3c0; border-style: dashed; cursor: pointer; }
 .scan-controls button:disabled { opacity: .5; cursor: default; }
 .scan-controls button[aria-busy=true] { cursor: progress; }
 .scan-controls [data-refresh-status]:empty { display: none; }
+
+.project-tabs { display: flex; gap: 2px; }
+header button.active-view { color: #eef3fa; border-bottom-color: #8bb7e8; }
+.jig-dimensions summary { cursor: pointer; }
+.jig-dimensions dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+.jig-dimensions dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }

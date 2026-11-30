@@ -10,6 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
+from campervan.jigs import TRACK_SAWS, track_saw_scene
 from campervan.materials import active_cuts, load_project, stock_appearance
 from campervan.model_cache import model_fingerprint, read_bundle
 from campervan.paths import MODEL_CACHE_PATH, PROJECT_PATH
@@ -127,6 +128,8 @@ async def export_site() -> None:
         )
         _write_json(output / "snapshot.json", snapshot)
         _write_json(output / "viewer-frames.json", frames)
+        for slug, track in TRACK_SAWS.items():
+            (output / f"{slug}.json").write_bytes(track_saw_scene(track))
         reference_output = output / "scan-reference"
         reference_output.mkdir()
         shutil.copyfile(reference_directory / "mesh.ply", reference_output / "mesh.ply")

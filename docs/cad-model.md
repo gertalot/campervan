@@ -1463,3 +1463,150 @@ Pointer capture/release follows the [W3C Pointer Lock specification](https://w3c
 The toggle uses a stable accessible name and `aria-pressed` following the
 [WAI button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/). Controls appear while active; navigation keys
 are scoped to the focused viewport, editable controls retain their normal input, and Escape exits without trapping focus.
+
+
+## T-Square Track
+
+The first component is a DeWalt DWE565-XE circular saw. The model source is
+[`track_saw.py`](../src/campervan/jigs/track_saw.py). The saw and the van use the same CAD viewport, camera controls, selection commands and sidebar layout.
+Each model keeps its own camera position. Reset frames the complete assembly. The visibility tree follows the track, sled and saw.
+The saw measures the display mesh. The local van viewer sends measurements to the OCP server.
+
+The model origin is the rear right corner of the baseplate footprint. The sole is at Z = 0.
+Viewed from the rear, X points right and Y points forward. The narrow edge is at X = 0.
+The plate extends to X = −167 mm.
+
+| Measured feature | Dimension |
+| --- | --- |
+| Steel baseplate | 167 × 298.5 × 4 mm |
+| Top of the bent front lip | 6 mm above the flat sole |
+| Blade and guard opening | From 19 to 85 mm inward from the right edge at its widest section |
+| Blade | 184 mm diameter, 2 mm kerf |
+| Blade offset | 40 mm inward from the right edge. The model assumes this is the centreline. |
+| Rear depth anchor | From 29 to 92 mm inward from the right edge |
+
+The underside photo supplies the estimates below. The four plate corners provide the scale after perspective correction.
+Each hole position gives the distance inward from the right edge and forward from the rear edge.
+
+| Estimated feature | Model dimension |
+| --- | --- |
+| Opening along the plate | 18 to 242 mm from the rear, with a notch to 245 mm |
+| Rear through-hole centre | 146 mm inward, 49 mm forward |
+| Front through-hole centre | 141 mm inward, 219 mm forward |
+| Through-hole diameter | 14 mm |
+| Blade axis | 141 mm forward, 80 mm above the sole |
+| Front lip bend | Last 12 mm of the plate |
+
+The blade stands upright. The reference photo pose places the teeth 12 mm below the sole.
+The guards, handles, housing and brackets follow the photos. Their dimensions and the hole positions need
+direct measurement before use as mounting or clearance dimensions. The cord model shows only the section at the handle.
+
+The blade marking in the side photo gives 60 teeth. The manual confirms the 184 mm blade and 20 mm bore.
+[DeWalt DWE565-XE instruction manual](https://assets.cee.dewalt.global/GLOBALBOM/QS/DWE560/1/Instruction_Manual/EN/DWE560-DWE565-TYP1_XE.pdf)
+
+
+The steel shoe rests directly on two laminate runners. The MDF frame measures 207.5 × 339 mm overall.
+The demonstration uses a 500 mm track. The track and runners use 8 mm laminate.
+The laminate track extends 20 mm beyond the left edge of the sled. A 500 mm aluminium T-track sits on this ledge.
+Its outer face sits flush with the laminate and outer EVA strip. Its inner face clears the sled by 0.95 mm.
+The supplied drawing gives a 3/4 × 3/8 inch section with a 3/8 inch slot opening facing up.
+Two 20 × 3 mm aluminium bars sit one above the other to form the 6 mm guide rib.
+Each bar has a 0.5 mm radius on its four long edges. The sled has 2 mm clearance above the rib and 0.2 mm on each side.
+Both runners extend the full 339 mm length of the sled. The outer runner covers 56.05 mm from the wide edge of the frame.
+The inner runner extends to the narrow edge of the frame at both ends. These ends support the shoe and both clamp pivots.
+Between Y = 20 and 250.5 mm, the runner is 59.8 mm wide. Its edge clears the blade by 10 mm and the lower guard by 1 mm.
+The 12 mm MDF frame has 0.25 mm clearance on each side of the shoe. The frame width and shoe clearance are trial dimensions.
+The four 40 × 20 × 3 mm aluminium tabs point inward over the steel shoe.
+Each pivot screw enters a flush M6 × 13 mm insert from above. The insert extends 1 mm into the runner.
+The blind hole leaves 7 mm of laminate below each insert.
+The model shows a smooth insert envelope. The outside diameter and pivot positions are for display only.
+Use the pilot diameter from the insert package. The model shows the hole depth with a flat bottom.
+[Taskmaster flat-surface insert, Bunnings NZ item 0035526](https://www.bunnings.co.nz/taskmaster-m6-x-13mm-screw-in-insert-nut-flat-surfaces-8-pack_p0035526)
+
+Each tab uses two M6 × 15 mm socket screws. One screw holds the pivot. The other threads through the tab and bears on the shoe.
+The hole centres are 26 mm apart. Each centre sits 7 mm from the nearest short edge.
+All four pressure screws contact flat steel above a runner. The front screw tips clear the modelled lip bend by 0.75 mm.
+The saw lift control shows the tabs in their released position. The model shows fit only. Clamp strength remains unverified.
+[Pinnacle M6 × 15 mm socket screw, Bunnings NZ item 0339626](https://www.bunnings.co.nz/pinnacle-m6-x-15mm-black-socket-head-cap-screw-6-pack_p0339626)
+
+A 250 mm length of 20 × 12 × 1.4 mm unequal aluminium angle runs across the track at 90° to the guide rib.
+The 12 mm leg drops on the saw side. Its flat outer face points toward the saw and registers against the workpiece edge.
+The 20 mm leg lies flat under the laminate and ends 100 mm from the far end of the track.
+The angle ends flush with the blade-side laminate edge. This gives the aluminium zero nominal clearance from the teeth.
+[Bunnings NZ, Rapid unequal angle (0191475)](https://www.bunnings.co.nz/rapid-20-x-12-x-1-4mm-x-1m-aluminium-unequal-angle_p0191475)
+
+Each 40 × 3 mm EVA strip has a 20 mm gap for the angle and continues for 100 mm beyond it.
+The centre strip sits directly below the aluminium guide bar.
+On each track with EVA strips, the 166.25 mm wide laminate and the blade-side strip end at the track-side edge of the kerf.
+The saw body pivots on the front pin at Y = 258 mm, Z = 23 mm. The baseplate stays on the sled.
+The blade starts flush with the sole, 19 mm above the underside of the uncompressed EVA strips.
+The depth control reads 0.0 mm when the lowest tooth reaches that plane. Positive depth extends below the track.
+Lifting the saw or sled changes the reading by the lift distance. The 65 mm rated depth gives +46.0 mm at full travel
+with both lifts at zero. The estimated gearbox reaches the inner runner at +36 mm. The actual usable depth needs measurement.
+The animation links lower guard rotation to blade depth. This timing causes the early overlap with the track board.
+The animation cannot establish a cut-depth limit for the lower guard.
+At full depth, the modelled fixed upper guard intersects the inner runner and track board.
+
+Drag the motor or handle to plunge. Drag the baseplate to lift the saw. Drag the frame to lift the sled and saw.
+Drag either runner to slide both along the track.
+The 161 mm slide keeps the full runner length on the track. Each motion also has a labelled slider.
+A click on the slider sets the position in accordance with the
+[W3C guidance on drag controls](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html).
+
+### Track Saw
+
+Each jig saves its slider positions in this browser. A page reload restores the sliders and the 3D model.
+Track Saw also restores the selected track length.
+
+The **Track Saw** menu item uses the same saw, sled, controls and track cross-section.
+Select **1220** or **2500** under **Track length (mm)**. Both tracks omit the side T-track.
+The 339 mm sled has 881 mm of fully supported travel on the shorter track and 2,161 mm on the longer track.
+The selector uses native radio buttons for pointer and keyboard access.
+[W3C radio group pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/)
+
+#### 1,220 mm track
+
+Cut two 610 × 166.25 × 8 mm sections from separate 1,215 × 195 × 8 mm HanWood Hyde Park planks.
+Keep one matching factory click end on each section. Join the ends and trim the outside ends to the finished length.
+The model represents the click joint with two flat faces at 610 mm.
+[Bunnings NZ, HanWood Hyde Park (8902215)](https://www.bunnings.co.nz/hanwood-2-15m2-8mm-laminate-hyde-park_p8902215)
+
+Cut one continuous 1,220 mm length from each of two 2,000 × 20 × 3 mm Rapid aluminium flat bars.
+Stack the two lengths to form the 6 mm rib. Each bar leaves 780 mm less the cut kerf.
+All three EVA strips extend the full track length.
+[Bunnings NZ, Rapid flat bar (0191453)](https://www.bunnings.co.nz/rapid-20-x-3mm-x-2m-aluminium-flat-bar_p0191453)
+
+#### 2,500 mm track
+
+Use a 1,215 mm plank between two 642.5 mm end pieces. Retain the matching factory click ends at each joint.
+Use two 2,000 mm and two 500 mm lengths of the same flat bar. Each layer is 20 mm wide and 3 mm thick.
+
+| Layer, from the rear | First length | Second length | Joint from rear |
+| --- | ---: | ---: | ---: |
+| Lower | 500 mm | 2,000 mm | 500 mm |
+| Upper | 2,000 mm | 500 mm | 2,000 mm |
+
+### Parallel Guide
+
+Two 827 mm Carbatec double T-tracks run perpendicular to the blade, one at each end of the sled.
+The rails start at the outer laminate edge and extend 660.75 mm beyond the blade-side laminate edge.
+Each upward slot sits on the 8 mm laminate. Each downward slot opens beyond the laminate end for fence attachments.
+The rails have 339.5 mm between their inner faces. This leaves 0.25 mm at each end of the seated 339 mm sled.
+Both layers of the guide rib end flush against those faces. The bare laminate rests directly on the workpiece.
+The seated saw shoe is 16 mm above the workpiece.
+
+The cross-section follows Carbatec’s end photo. Its 32 × 12 mm envelope and slot dimensions are display estimates.
+For a cut size, add the actual width of both supported rail halves to the 339.5 mm gap.
+Carbatec specifies 915 mm stock and compatibility with its ¼″ and 5⁄16″ T-bolts.
+[Carbatec NZ double T-track](https://www.carbatec.co.nz/product/37523-carbatec-double-t-track-915mm-36-inch)
+
+The fence has a one-piece 18 mm plywood L with 50 mm wide legs. A 50 × 50 mm triangle fills its inside corner.
+The 140 mm short leg carries two bolts 90 mm apart in the rear slot. The far end carries one bolt in the front slot.
+A second strip of 18 mm plywood forms the 50 mm high fence face. Its top is flush with the plate.
+The glued edge and four countersunk screws join the face to the long leg. The knobs sit below the plate.
+The model uses 5⁄16″ × 38 mm T-bolts. Bolt head, washer, knob and face screw dimensions are approximate.
+[Carbatec NZ 5⁄16″ hardware kit](https://www.carbatec.co.nz/product/42278-carbatec-hardware-fitting-kit-5-16-thread-88-pieces)
+
+The fence slider shows the finished width of the strip between the blade teeth and the fence face.
+At 0.0 mm the track-to-fence gap equals the 2 mm blade kerf. The initial setting is 100 mm.
+At the 500 mm stop, the gap is 502 mm. The rear rail extends 0.75 mm past the short leg.

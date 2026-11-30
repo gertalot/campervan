@@ -1,73 +1,50 @@
 /// <reference types="vite/client" />
 /** Our host for the installed OCP renderer. No second viewer or playback timeline. */
-import { createViewerCamera, type CameraState, type CameraViewer } from './viewer-camera';
+import { createModelViewport, type ModelViewer } from './model-viewport';
 import { loadMannequin, seatedPose, lyingPose, secondLyingPose, type MannequinPose } from './mannequin';
 import { createDuvet } from './duvet';
-import { categories } from './visibility';
+import { applyModelVisibility, categories, modelVisibility } from './visibility';
 import { createPillows } from './pillows';
 import { createCushionFoam } from './cushion-foam';
 import { defaultFloorPattern, type FloorPatternSettings } from './floor-pattern';
 import { applyFloorFinish } from './floor-finish';
 import { createVehicleFade } from './vehicle-fade';
 import { paintHitDistance, type ScanDisplay } from './scan-panels';
-import { createViewerPieces, hasActiveTool, type PieceViewer } from './viewer-pieces';
+import { createMotionTransforms, type Motion } from './viewer-motion';
 import { createViewerDrag, type DragSnapshot } from './viewer-drag';
-import { createViewerHuman, type HumanViewer } from './viewer-human';
 import { createViewerPaint } from './viewer-paint';
 import { createLayoutMirror } from './layout-mirror';
-import { Box3, type Object3D, type Scene } from 'three';
-import * as library from './renderer';
+import { Box3, type Object3D } from 'three';
 import { assetUrl, isStaticSite } from './site-runtime';
 
-type Axis = 'x' | 'y' | 'z';
-interface Track {
-  path: string; axis: Axis; kind?: 'rotation' | 'translation';
-  travel?: number; keyframes?: [number, number][]; interpolation?: 'linear' | 'step';
-}
-interface Motion { position: number; tracks: Track[] }
-interface Vector { x: number; y: number; z: number }
-interface SceneGroup { position: Vector; rotation: Vector; visible: boolean; updateMatrixWorld(force: boolean): void }
 interface MotionController {
   snapshotPositions(): DragSnapshot;
   previewPositions(patch: Record<string, number>): void;
   restorePositions(snapshot: DragSnapshot): void;
   savePositions(patch?: Record<string, number>): Promise<void>;
 }
-interface CadViewer extends HumanViewer {
-  display: {
-    shapeFilterDropDownMenu: { setValue(value: string): void };
-  };
-  rendered: HumanViewer['rendered'] & {
-    scene: Scene;
-    nestedGroup: { groups: Record<string, SceneGroup> };
-    orientationMarker: { setVisible(value: boolean): void };
-  };
-  getStates(): Record<string, number[]>;
-  setStates(states: Record<string, number[]>): void;
-  update(change: boolean, controls: boolean): void;
-}
+const cutPath = (path: string) => path
+  .replace('/Laptop table/Stowed/Facing/Packed tabletop/Offset tabletop/',
+    '/Laptop table/Bench mount/Height adjustment/Arm orientation/Swivel arm/Tabletop rotation/Offset tabletop/')
+  .replace(/^\/Campervan\//, '').split('/').join(' / ');
+const cadPath = (path: string) => '/Campervan/' + path.split(' / ').join('/');
 
 export function createCadViewer(container: HTMLElement, onModel: () => void, onError: (message: string) => void,
   onMannequinStatus: (message: string) => void = () => {},
   onMannequinFit: (pose: Pick<MannequinPose, 'x' | 'y' | 'z' | 'facing' | 'hip' | 'knee'>) => void = () => {}) {
-  let viewer: CadViewer | undefined;
+  let viewer: ModelViewer | undefined;
   let excludedComponents: string[] = [];
   let visibilityRules: Record<string, boolean> = {};
-  let unsubscribeTool: (() => void) | undefined;
   let socket: WebSocket | undefined;
   let cadActive = false;
   let pendingFocus: string | undefined;
   let motions: Record<string, Motion> = {};
   const positions: Record<string, number> = {};
-  const bases = new Map<string, Vector>();
+  const transforms = createMotionTransforms();
   const pendingMotions = new Set<string>();
   let mannequinPending = false;
   let motionFrame: number | null = null;
   let motionController: MotionController | undefined;
-  const cameraKey = 'campervan.camera';
-  let rendering = false;
-  const cameraNavigation = createViewerCamera(container, () => viewer, cameraKey, () => rendering || human.isActive());
-  const { cameraState, saveCamera, cancelCameraAnimation } = cameraNavigation;
   const mannequins: Partial<Record<MannequinPose['mode'], Awaited<ReturnType<typeof loadMannequin>>>> = {};
   let mannequinLoading: Promise<void> | undefined;
   const mannequinPoses = { seated: { ...seatedPose }, lying: { ...lyingPose }, 'lying-second': { ...secondLyingPose } };
@@ -79,12 +56,38 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
   let scanDisplay: ScanDisplay | undefined;
   let scanVehicleOpacity: number | null = null;
   let crossSections: Object3D | undefined;
-  const human = createViewerHuman(container, () => viewer,
-    () => { paint.cancel(); cancelCameraAnimation(); drag.cancel(); }, saveCamera, () => pieces.orbitTarget());
-  const pieces = createViewerPieces(container, () => viewer as unknown as PieceViewer | undefined,
-    () => { cancelCameraAnimation(); human.cancel(); drag.cancel(); }, saveCamera, () => paint.isActive());
+  const viewport = createModelViewport(container, {
+    cameraKey: 'campervan.camera',
+    measurement: isStaticSite ? 'off' : 'server',
+    resetPaths: ['/Campervan/Vehicle references/Floor outline', '/Campervan/Vehicle references/Roof'],
+    created(instance) { viewer = instance; },
+    beforeDraw() {
+      if (seeInside) vehicleFade.update(viewer!.getCameraQuaternion(),
+        viewer!.getOrtho() ? undefined : viewer!.getCameraPosition());
+      else vehicleFade.setExteriorOpacity();
+    },
+    beforeReplace() {
+      scanDisplay?.root.removeFromParent();
+      crossSections?.removeFromParent();
+      drag.cancel();
+      paint.detach();
+      vehicleFade.clear();
+      layoutMirror.clear();
+      duvet?.dispose();
+      duvet = undefined;
+      duvetFitted = false;
+      Object.values(mannequins).forEach(model => model.root.removeFromParent());
+      seatCushion?.dispose();
+      seatCushion = undefined;
+    },
+    cancelTools() { paint.cancel(); drag.cancel(); },
+    cancelDrag() { drag.cancel(); },
+    painting: (): boolean => paint.isActive(),
+    toolChanged(measuring) { paint.toolChanged(measuring); drag.toolChanged(); },
+  });
+  const { pieces, human, camera } = viewport;
   const drag = createViewerDrag(container, {
-    viewer: () => viewer as unknown as PieceViewer | undefined,
+    viewer: () => viewer,
     motions: () => motions,
     pose: () => motionController?.snapshotPositions().positions ?? { ...positions },
     pick: pieces.pickPoint,
@@ -116,7 +119,7 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
       });
     },
     modeChanged(active) {
-      if (active) { cancelCameraAnimation(); human.cancel(); }
+      if (active) { camera.cancelCameraAnimation(); human.cancel(); }
       drag.toolChanged();
       pieces.toolChanged();
     },
@@ -185,7 +188,7 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
 
   function renderFoam() {
     if (!viewer?.ready) return;
-    (viewer as unknown as PieceViewer).idPicker?.setDirty();
+    viewer.idPicker?.setDirty();
     viewer.update(true, false);
   }
 
@@ -194,9 +197,9 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
     const bed = positions.bed_extension_percent ?? motions.bed_extension_percent?.position ?? 0;
     for (const model of Object.values(mannequins)) model.root.visible = false;
     const groups = viewer.rendered.nestedGroup.groups;
-    const seat = groups['/Campervan/Long bench/Cushions/Long seat/Foam/Core'] as unknown as Object3D;
-    const back = groups['/Campervan/Long bench/Cushions/Wall backrest/Foam/Core'] as unknown as Object3D;
-    const crossSeat = groups['/Campervan/Cross bench/Cushions/Cross seat/Foam/Core'] as unknown as Object3D;
+    const seat = groups['/Campervan/Long bench/Cushions/Long seat/Foam/Core'];
+    const back = groups['/Campervan/Long bench/Cushions/Wall backrest/Foam/Core'];
+    const crossSeat = groups['/Campervan/Cross bench/Cushions/Cross seat/Foam/Core'];
     if (!seat || !back || !crossSeat) return;
     seatCushion ??= createCushionFoam(seat, back, crossSeat, renderFoam,
       operation => layoutMirror.inOriginalCoordinates(operation));
@@ -220,7 +223,7 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
         const first = id === 'lying';
         const path = first ? '/Campervan/Cross bench/Cushions/Front pillow/Pillow'
           : '/Campervan/Long bench/Cushions/Rear pillow/Pillow';
-        const pillow = groups[path] as unknown as Object3D;
+        const pillow = groups[path];
         if (!pillow) continue;
         const bounds = new Box3().setFromObject(pillow);
         pillowEdge = Math.min(pillowEdge, bounds.min.y);
@@ -239,7 +242,7 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
     if (!mannequin) { seatCushion.deform(null); return; }
     const mannequinPose = mannequinPoses.seated;
     const visible = mannequinPose.visible && bed === 0;
-    const floor = groups['/Campervan/Finished floor plywood'] as unknown as Object3D;
+    const floor = groups['/Campervan/Finished floor plywood'];
     if (!floor) return;
     const floorZ = new Box3().setFromObject(floor).max.z;
     const fitted = mannequin.seat({ ...mannequinPose, visible }, seatCushion.bounds(),
@@ -250,7 +253,7 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
     onMannequinFit({ x, y, z, facing, hip, knee });
     mannequin.attach(viewer.rendered.scene);
     seatCushion.deform(visible ? mannequin.root : null);
-    const cabinet = groups['/Campervan/Cabinet'] as unknown as Object3D;
+    const cabinet = groups['/Campervan/Cabinet'];
     const cabinetBounds = cabinet ? new Box3().setFromObject(cabinet) : null;
     onMannequinStatus(bed > 0 ? 'Retract the bed to show the seated preview.'
       : cabinetBounds?.intersectsBox(fitted.feet) ? 'Feet overlap the cabinet: this layout needs more legroom.'
@@ -270,7 +273,7 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
       const excluded = excludedComponents.some(root => path === root || path.startsWith(`${root}/`));
       if (group) group.visible = selected === value && !hidden && !excluded;
     }
-    (viewer as unknown as PieceViewer).idPicker?.setDirty();
+    viewer.idPicker?.setDirty();
   }
 
   function scheduleMove(name?: string) {
@@ -297,175 +300,35 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
       pendingMotions.clear();
       mannequinPending = false;
     }
-    applyMotionTransforms(positions, changed);
+    transforms.apply(viewer, motions, positions, changed);
     const bedChanged = !changed || changed.has('bed_extension_percent');
     const lidChanged = !changed || changed.has('bed_lid_open_percent');
     const foamChanged = bedChanged || lidChanged || mannequinChanged;
     if (!changed || changed.has('table_mount')) showTables();
     if (foamChanged) showMannequin(false);
-    (viewer as unknown as PieceViewer).idPicker?.setDirty();
+    viewer.idPicker?.setDirty();
     viewer.update(true, true);
   }
 
-  function applyMotionTransforms(pose: Record<string, number>, changed?: ReadonlySet<string>) {
-    if (!viewer?.ready) return;
-    for (const [name, motion] of Object.entries(motions)) {
-      if (changed && !changed.has(name)) continue;
-      const percent = pose[name] ?? motion.position;
-      const fraction = (percent - motion.position) / 100;
-      for (const track of motion.tracks) {
-        const group = viewer.rendered.nestedGroup.groups[track.path];
-        const base = bases.get(`${track.path}:${track.kind ?? 'translation'}`);
-        if (!group || !base) continue;
-        const transform = track.kind === 'rotation' ? group.rotation : group.position;
-        const units = track.kind === 'rotation' ? Math.PI / 180 : 1;
-        if (track.keyframes) {
-          const points = track.keyframes;
-          if (track.interpolation === 'step') {
-            let value = points[0][1];
-            for (const [threshold, next] of points) {
-              if (percent < threshold) break;
-              value = next;
-            }
-            transform[track.axis] = value * units;
-          } else {
-            const endIndex = points.findIndex(([position], index) => index > 0 && position >= percent);
-            const [start, a] = points[endIndex - 1];
-            const [end, b] = points[endIndex];
-            transform[track.axis] = (a + (b - a) * (percent - start) / (end - start)) * units;
-          }
-        } else {
-          transform[track.axis] = base[track.axis] + fraction * track.travel! * units;
-        }
-        group.updateMatrixWorld(true);
-      }
-    }
-  }
 
   return {
     async connect(url: string) {
       void paint.load();
-      const css = document.createElement('link');
-      css.rel = 'stylesheet';
-      css.href = assetUrl('viewer-assets/css/three-cad-viewer.css');
-      const styles = new Promise<void>((resolve, reject) => {
-        css.onload = () => resolve();
-        css.onerror = () => reject(new Error('Could not load CAD viewer styles.'));
+      const display = await viewport.connect((command, message) => {
+        if (cadActive && socket?.readyState === WebSocket.OPEN) socket.send(`U:${JSON.stringify({ command, text: message })}`);
       });
-      document.head.append(css);
-      // Serve JS and CSS from the locked Python package, keeping both halves compatible.
-      const coreUrl = assetUrl('viewer-assets/js/ocp-viewer-core/index.js');
-      const [core] = await Promise.all([import(/* @vite-ignore */ coreUrl), styles]);
-      // createPage accepts the Viewer constructor; capture its instance while reusing
-      // OCP's geometry loading and measurement messages.
-      class HostedViewer extends library.Viewer {
-        constructor(...args: any[]) {
-          super(...args);
-          viewer = this as unknown as CadViewer;
-          const nativeHover = this.pickingController.hoverPreselectActive.bind(this.pickingController);
-          this.pickingController.hoverPreselectActive = () => hasActiveTool(this as unknown as PieceViewer) && nativeHover();
-          this.reset = () => pieces.resetCommand().run();
-          this.display.resize = () => pieces.resetCommand().run();
-          unsubscribeTool?.();
-          unsubscribeTool = (this as unknown as PieceViewer).state.subscribe('activeTool', () => {
-            const measuring = hasActiveTool(this as unknown as PieceViewer);
-            this.pickingController.clearHover();
-            paint.toolChanged(measuring);
-            drag.toolChanged(); pieces.toolChanged(); human.toolChanged(measuring);
-            if (measuring) this.display.shapeFilterDropDownMenu.setValue('All');
-          });
-          const update = this.update.bind(this);
-          this.update = (...updateArgs: any[]) => {
-            if (this.ready) {
-              if (seeInside) vehicleFade.update(this.getCameraQuaternion(),
-                this.getOrtho() ? undefined : this.getCameraPosition());
-              else vehicleFade.setExteriorOpacity();
-            }
-            update(...updateArgs);
-            if (this.ready) cameraNavigation.updateCube();
-          };
-        }
-      }
-      const page = core.createPage({
-        Viewer: HostedViewer, Display: library.Display, Timer: library.Timer,
-        container, listen: false, theme: 'dark',
-        getSize: () => ({ width: container.clientWidth + 20, height: container.clientHeight }),
-        overrides: { display: { tools: false, glass: false, theme: 'dark' }, viewer: { tools: false } },
-        send(command: string, message: unknown) {
-          if (command === 'status') saveCamera();
-          if (cadActive && socket?.readyState === WebSocket.OPEN) socket.send(`U:${JSON.stringify({ command, text: message })}`);
-        },
-      });
-      const allowed = new Set(['perspective', 'transparent', 'blackedges', 'reset', 'distance']);
-      if (isStaticSite) allowed.delete('distance');
-      function trimToolbar() {
-        // createPage clears the host when it creates the first display.
-        cameraNavigation.attachCube();
-        for (const child of container.querySelectorAll<HTMLElement>('.tcv_cad_toolbar > *')) {
-          const button = child.querySelector('input[class*="tcv_button_"]');
-          if (button && [...allowed].some(name => button.classList.contains(`tcv_button_${name}`))) {
-            child.dataset.campervanControl = 'true';
-            if (button.classList.contains('tcv_button_reset')) {
-              const action = pieces.resetCommand();
-              button.setAttribute('aria-label', action.label);
-              button.setAttribute('aria-keyshortcuts', action.ariaShortcut!);
-              button.setAttribute('title', `${action.label} · ${action.shortcut}`);
-              (button as HTMLInputElement).onclick = action.run;
-            }
-          }
-        }
-        viewer?.rendered.orientationMarker.setVisible(true);
-        if (viewer?.ready) cameraNavigation.updateCube();
-      }
       function receive(message: any) {
-        if (message.type === 'data') cancelCameraAnimation();
         if (message.type === 'campervan_motion') {
           motions = message.motions;
-          for (const motion of Object.values(motions)) {
-            for (const track of motion.tracks) {
-              const group = viewer?.rendered.nestedGroup.groups[track.path];
-              if (group) {
-                const transform = track.kind === 'rotation' ? group.rotation : group.position;
-                bases.set(`${track.path}:${track.kind ?? 'translation'}`, { x: transform.x, y: transform.y, z: transform.z });
-              }
-            }
-          }
+          transforms.capture(viewer, motions);
           move();
         } else {
-          if (message.type === 'data') human.cancel();
-          const camera: CameraState | null = message.type === 'data'
-            ? cameraState() ?? JSON.parse(localStorage.getItem(cameraKey) ?? 'null') : null;
-          if (message.config) {
-            Object.assign(message.config, { tools: false, glass: false, control: 'orbit', up: 'Z' });
-            if (message.type === 'data') {
-              // Explicit camera values preserve the exact framing, including across a full page reload.
-              Object.assign(message.config, camera ?? { zoom: 0.65 }, { resetCamera: 'keep' });
-            }
-          }
-          rendering = true;
-          // OCP disposes its old scene when replacing geometry; keep the independent human rig.
-          if (message.type === 'data') {
-            scanDisplay?.root.removeFromParent();
-            crossSections?.removeFromParent();
-            drag.cancel();
-            pieces.clear();
-            paint.detach();
-            vehicleFade.clear();
-            layoutMirror.clear();
-            duvet?.dispose();
-            duvet = undefined;
-            duvetFitted = false;
-            Object.values(mannequins).forEach(model => model.root.removeFromParent());
-            seatCushion?.dispose();
-            seatCushion = undefined;
-          }
-          try { page.handleMessage(message); }
-          finally { rendering = false; }
-          if (message.type === 'data') {
-            updateFloorFinish = applyFloorFinish(viewer!.rendered.nestedGroup.groups);
+          display(message);
+          if (message.type === 'data' && viewer?.ready) {
+            updateFloorFinish = applyFloorFinish(viewer.rendered.nestedGroup.groups);
             updateFloorFinish?.(floorSettings);
-            vehicleFade.attach(viewer!.rendered.nestedGroup.groups);
-            const picker = (viewer as unknown as PieceViewer).idPicker;
+            vehicleFade.attach(viewer.rendered.nestedGroup.groups);
+            const picker = viewer.idPicker;
             if (picker) {
               layoutMirror.attachPicker(picker);
               const pick = picker.pickAt.bind(picker);
@@ -477,34 +340,19 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
                 return vehicleFade.withPicking(() => pick(x, y, options));
               };
             }
-            pillows.attach(viewer!.rendered.nestedGroup.groups);
+            pillows.attach(viewer.rendered.nestedGroup.groups);
             pillows.pose(positions.bed_extension_percent ?? 0);
-            const frame = viewer!.rendered.nestedGroup.groups['/Campervan/Cabinet/Lower module/Frames'];
+            const frame = viewer.rendered.nestedGroup.groups['/Campervan/Cabinet/Lower module/Frames'];
             const cabinetBounds = new Box3();
-            if (frame) cabinetBounds.setFromObject(frame as unknown as Object3D);
+            if (frame) cabinetBounds.setFromObject(frame);
             duvet = createDuvet(cabinetBounds);
-            viewer!.rendered.scene.add(duvet.mesh);
+            viewer.rendered.scene.add(duvet.mesh);
             layoutMirror.add(duvet.mesh);
-            layoutMirror.attach(viewer!.rendered.nestedGroup.groups);
-            if (scanDisplay) viewer!.rendered.scene.add(scanDisplay.root);
-            if (crossSections) viewer!.rendered.scene.add(crossSections);
+            layoutMirror.attach(viewer.rendered.nestedGroup.groups);
+            if (scanDisplay) viewer.rendered.scene.add(scanDisplay.root);
+            if (crossSections) viewer.rendered.scene.add(crossSections);
             motions = {};
-            bases.clear();
-            trimToolbar();
-            pieces.attach();
             drag.attach();
-            human.attach();
-            page.resize();
-            if (camera && viewer?.ready) {
-              const projection = viewer.rendered.camera.camera;
-              // Perspective zoom is already encoded by position. Orthographic zoom depends on the new frustum.
-              const zoom = camera.ortho
-                ? camera.viewHeight ? (projection.top - projection.bottom) / camera.viewHeight : camera.zoom
-                : null;
-              viewer.setCameraLocationSettings(camera.position, camera.quaternion, camera.target, zoom, false);
-            }
-            cameraNavigation.applyFieldOfView();
-            saveCamera();
             onModel();
             if (pendingFocus) {
               if (!pieces.focus(pendingFocus)) onError('This piece is not in the displayed CAD model yet.');
@@ -512,12 +360,11 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
             }
             showTables();
             showMannequin();
-            paint.attach(viewer!.rendered.nestedGroup.groups, message.stockTextures ?? {}, duvet.mesh);
-            viewer!.update(true, false);
+            paint.attach(viewer.rendered.nestedGroup.groups, message.stockTextures ?? {}, duvet.mesh);
+            viewer.update(true, false);
           }
         }
       }
-      new ResizeObserver(() => { if (viewer?.ready) page.resize(); }).observe(container);
       if (isStaticSite) {
         const response = await fetch(assetUrl('viewer-frames.json'));
         if (!response.ok) throw new Error(`Could not load the exported model (${response.status}).`);
@@ -556,20 +403,17 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
       if (socket?.readyState === WebSocket.OPEN) socket.send(active ? 'L:{}' : 'X:{}');
       if (!active) {
         pendingFocus = undefined;
-        human.cancel(); drag.cancel(); paint.cancel();
+        viewport.deactivate(); drag.cancel(); paint.cancel();
       }
     },
     setMotionController(controller: MotionController) { motionController = controller; },
-    getFieldOfView: cameraNavigation.getFieldOfView,
+    getFieldOfView: viewport.getFieldOfView,
     setFloorPattern(settings: FloorPatternSettings) {
       floorSettings = settings;
       updateFloorFinish?.(settings);
       viewer?.update(true, false);
     },
-    setFieldOfView(degrees: number) {
-      cameraNavigation.setFieldOfView(degrees);
-      viewer?.update(true, false);
-    },
+    setFieldOfView: viewport.setFieldOfView,
     setScanReference(scan?: ScanDisplay, vehicleOpacity?: number, scanOpacity = 1) {
       paint.clearPointer();
       if (scanDisplay !== scan) {
@@ -593,15 +437,17 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
     setMirrored(enabled: boolean) {
       drag.cancel();
       layoutMirror.setEnabled(enabled);
-      (viewer as unknown as PieceViewer | undefined)?.idPicker?.setDirty();
+      viewer?.idPicker?.setDirty();
       viewer?.update(true, false);
     },
     previewPositions: previewPose,
     savePositions: saveAcceptedPositions,
-    setPieceLink: pieces.setLink,
+    setPieceLink(link: { has(path: string): boolean; show(path: string): void }) {
+      pieces.setLink({ has: path => link.has(cutPath(path)), show: path => link.show(cutPath(path)) });
+    },
     focusPiece(path: string) {
-      if (viewer?.ready) return pieces.focus(path);
-      pendingFocus = path;
+      if (viewer?.ready) return pieces.focus(cadPath(path));
+      pendingFocus = cadPath(path);
       return true;
     },
     setSeeInside(enabled: boolean) {
@@ -626,29 +472,18 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
         const group = viewer.rendered.nestedGroup.groups[path];
         if (group) group.visible = !excludedComponents.includes(path);
       }
-      (viewer as unknown as PieceViewer).idPicker?.setDirty();
+      viewer.idPicker?.setDirty();
       viewer.update(true, true);
     },
     getVisibility(paths: string[]): 'shown' | 'hidden' | 'mixed' {
-      const states = viewer?.ready ? viewer.getStates() : {};
-      const visible = Object.entries(states)
-        .filter(([path]) => paths.some(root => path === root || path.startsWith(`${root}/`)))
-        .map(([, state]) => state.some(value => value === 1));
-      if (!visible.length || visible.every(Boolean)) return 'shown';
-      return visible.some(Boolean) ? 'mixed' : 'hidden';
+      return modelVisibility(viewer, paths);
     },
     setVisibility(rules: Record<string, boolean>) {
       visibilityRules = { ...rules };
       updateDuvetVisibility();
       updateScanVisibility();
       if (!viewer?.ready) return;
-      const states: Record<string, number[]> = {};
-      const hidden = Object.keys(rules).filter(path => !rules[path]);
-      for (const [path, state] of Object.entries(viewer.getStates())) {
-        const visible = !hidden.some(root => path === root || path.startsWith(`${root}/`));
-        states[path] = state.map(value => value === 3 ? 3 : Number(visible));
-      }
-      viewer.setStates(states);
+      applyModelVisibility(viewer, rules);
       showTables();
       viewer.update(true, true);
     },

@@ -32,14 +32,8 @@ export interface PieceViewer {
 }
 export const hasActiveTool = (viewer: PieceViewer | undefined) => Boolean(viewer?.state.get('activeTool'));
 type Link = { has(path: string): boolean; show(path: string): void };
-const cutPath = (path: string) => path
-  .replace('/Laptop table/Stowed/Facing/Packed tabletop/Offset tabletop/',
-    '/Laptop table/Bench mount/Height adjustment/Arm orientation/Swivel arm/Tabletop rotation/Offset tabletop/')
-  .replace(/^\/Campervan\//, '').split('/').join(' / ');
-const cadPath = (path: string) => '/Campervan/' + path.split(' / ').join('/');
-
 export function createViewerPieces(container: HTMLElement, getViewer: () => PieceViewer | undefined,
-  cancelCamera: () => void, saveCamera: () => void, painting = () => false) {
+  bounds: () => Box3, cancelCamera: () => void, saveCamera: () => void, painting = () => false) {
   const menu = createPlanDropdown();
   let link: Link | undefined;
   const selected = new Map<string, () => void>();
@@ -58,10 +52,11 @@ export function createViewerPieces(container: HTMLElement, getViewer: () => Piec
       stroke-linecap="round" stroke-linejoin="round">${drawing}</svg>`;
     button.onclick = command.run; frame.append(button); tooltip.append(frame); tools.append(tooltip); return button;
   }
-  const showButton = iconButton(commands()[0],
+  const showButton = iconButton(cutListCommand(),
     '<rect x="3" y="3" width="14" height="18" rx="1.5"/><path d="M3 9h14M9 9v12M13 15h8m-3-3 3 3-3 3"/>');
-  showButton.disabled = true;
-  const clearButton = iconButton(commands()[1],
+  const linkControl = showButton.closest<HTMLElement>('.tcv_tooltip')!;
+  linkControl.remove();
+  const clearButton = iconButton(clearCommand(),
     '<rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/><path d="m8 8 8 8m0-8-8 8"/>');
   const menuButton = iconButton({ label: 'Piece actions', group: 'piece', shortcut: 'Shift+F10',
     ariaShortcut: 'Shift+F10', run: () => openMenu() },
@@ -87,7 +82,7 @@ export function createViewerPieces(container: HTMLElement, getViewer: () => Piec
     return Boolean(viewer?.ready) && !hasActiveTool(viewer) && !painting();
   }
   function navigate(path = onlyPiece()) {
-    if (canSelect() && path && link?.has(cutPath(path))) link.show(cutPath(path));
+    if (canSelect() && path && link?.has(path)) link.show(path);
   }
   function frame(box: Box3, direction?: Vector3) {
     const viewer = getViewer();
@@ -118,33 +113,28 @@ export function createViewerPieces(container: HTMLElement, getViewer: () => Piec
     viewer.setCameraLocationSettings(camera.position.toArray(), camera.quaternion.toArray(), centre.toArray(), zoom, true);
     saveCamera();
   }
-  function cargoBounds() {
-    const viewer = getViewer()!;
-    const box = new Box3();
-    for (const name of ['Floor outline', 'Roof']) {
-      const envelope = viewer.rendered.nestedGroup.groups[`/Campervan/Vehicle references/${name}`];
-      envelope.updateWorldMatrix(true, true);
-      box.union(new Box3().setFromObject(envelope));
-    }
-    return box;
-  }
   function resetView() {
     const viewer = getViewer();
     if (!viewer?.ready || hasActiveTool(viewer)) return;
     cancelCamera();
-    frame(cargoBounds());
+    frame(bounds());
   }
   function resetCommand(): PlanMenuItem {
     return { label: 'Reset view', group: 'camera', shortcut: 'R', ariaShortcut: 'R',
       enabled: Boolean(getViewer()?.ready) && !hasActiveTool(getViewer()), run: resetView };
   }
-  function commands(target?: string): PlanMenuItem[] {
-    const path = target ?? onlyPiece();
+  function cutListCommand(path = onlyPiece()): PlanMenuItem {
+    return { label: 'Show in cut list', group: 'piece', shortcut: 'Double-click',
+      enabled: canSelect() && Boolean(path && link?.has(path)), run: () => navigate(path) };
+  }
+  function clearCommand(): PlanMenuItem {
+    return { label: 'Clear selection', group: 'selection', shortcut: 'Esc', ariaShortcut: 'Escape',
+      enabled: canSelect(), run: () => { if (canSelect()) clear(); } };
+  }
+  function commands(path = onlyPiece()): PlanMenuItem[] {
     return [
-      { label: 'Show in cut list', group: 'piece', shortcut: 'Double-click',
-        enabled: canSelect() && Boolean(path && link?.has(cutPath(path))), run: () => navigate(target) },
-      { label: 'Clear selection', group: 'selection', shortcut: 'Esc', ariaShortcut: 'Escape',
-        enabled: canSelect(), run: () => { if (canSelect()) clear(); } },
+      ...(link ? [cutListCommand(path)] : []),
+      clearCommand(),
       { label: path && selected.has(path) ? 'Remove piece from selection' : 'Add piece to selection',
         group: 'selection', shortcut: 'Shift-click', enabled: canSelect() && Boolean(path),
         run: () => { if (canSelect() && path) toggle(path, true); } },
@@ -203,7 +193,7 @@ export function createViewerPieces(container: HTMLElement, getViewer: () => Piec
     const measuring = hasActiveTool(getViewer());
     const path = onlyPiece();
     clearButton.disabled = !canSelect();
-    showButton.disabled = clearButton.disabled || !path || !link?.has(cutPath(path));
+    showButton.disabled = clearButton.disabled || !path || !link?.has(path);
     menuButton.disabled = measuring;
     const label = !showButton.disabled ? `Show ${path!.split('/').at(-1)} in cut list › Double-click`
       : measuring ? 'Show in cut list › Finish measuring first'
@@ -244,7 +234,7 @@ export function createViewerPieces(container: HTMLElement, getViewer: () => Piec
     event.preventDefault(); event.stopImmediatePropagation();
     if (!canSelect() || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const path = pick(event);
-    if (path && link?.has(cutPath(path))) { selectOnly(path); navigate(path); }
+    if (path && link?.has(path)) { selectOnly(path); navigate(path); }
   }, true);
   container.addEventListener('contextmenu', event => {
     if (hasActiveTool(getViewer()) || !canvasEvent(event)) return;
@@ -260,25 +250,25 @@ export function createViewerPieces(container: HTMLElement, getViewer: () => Piec
   container.addEventListener('keydown', event => {
     if (event.key.toLowerCase() !== 'r' || event.repeat || event.defaultPrevented
       || event.ctrlKey || event.metaKey || event.altKey || event.target !== container
-      || container.closest('[inert]') || hasActiveTool(getViewer())) return;
+      || container.closest('[inert], [hidden]') || hasActiveTool(getViewer())) return;
     event.preventDefault(); event.stopImmediatePropagation(); resetCommand().run();
   }, true);
   document.addEventListener('keydown', event => {
     if (!canSelect() || event.key !== 'Escape' || event.defaultPrevented || document.querySelector('#cad-paint-picker:popover-open')
-      || container.closest('[inert]') || !selected.size) return;
+      || container.closest('[inert], [hidden]') || !selected.size) return;
     if ((event.target as Element).closest('[role="menu"]')) return;
     event.preventDefault(); clear();
   }, true);
 
   return {
-    resetCommand,
+    resetCommand, closeMenu: menu.close,
     toolChanged() {
       down = undefined; menu.close();
       // Remove only our overlay: clear() would also reset the measurement endpoints.
       if (!canSelect()) selectOnly(null);
       else updateControls();
     },
-    setLink(value: Link) { link = value; },
+    setLink(value: Link) { link = value; tools.prepend(linkControl); updateControls(); },
     setCommands(value: () => PlanMenuItem[]) { extraCommands = value; },
     pickPath: pick,
     pickPoint(event: MouseEvent, resolveHit?: (ray: Raycaster, cad: PiecePoint | null) => PiecePoint | null) {
@@ -307,13 +297,13 @@ export function createViewerPieces(container: HTMLElement, getViewer: () => Piec
     orbitTarget(): number[] {
       const viewer = getViewer()!;
       const rect = container.querySelector('canvas')!.getBoundingClientRect();
-      const hit = this.pickPoint(new MouseEvent('mousemove', {
+      const hit = rect.width && rect.height ? this.pickPoint(new MouseEvent('mousemove', {
         clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2,
-      }));
+      })) : null;
       if (hit) return hit.point.toArray();
       const ray = new Raycaster();
       ray.setFromCamera(new Vector2(0, 0), viewer.rendered.camera.camera);
-      const box = cargoBounds();
+      const box = bounds();
       const target = ray.ray.intersectBox(box, new Vector3());
       if (target && target.distanceToSquared(ray.ray.origin) >= 1) return target.toArray();
       return ray.ray.at(Math.max(1, box.getSize(new Vector3()).length() / 2), new Vector3()).toArray();
@@ -323,12 +313,12 @@ export function createViewerPieces(container: HTMLElement, getViewer: () => Piec
     focus(path: string) {
       const viewer = getViewer();
       if (hasActiveTool(viewer)) return false;
-      const group = viewer?.ready ? viewer.rendered.nestedGroup.groups[cadPath(path)] : undefined;
+      const group = viewer?.ready ? viewer.rendered.nestedGroup.groups[path] : undefined;
       if (!viewer || !group) return false;
-      clear(); cancelCamera(); selectOnly(cadPath(path));
+      clear(); cancelCamera(); selectOnly(path);
       group.updateWorldMatrix(true, true);
       const box = new Box3().setFromObject(group), centre = box.getCenter(new Vector3()), size = box.getSize(new Vector3());
-      const model = new Box3().setFromObject(viewer.rendered.nestedGroup.groups['/Campervan']);
+      const model = new Box3().setFromObject(viewer.rendered.nestedGroup.groups['/' + path.split('/')[1]]);
       const middle = model.getCenter(new Vector3());
       const axis = size.x <= size.y && size.x <= size.z ? 'x' : size.y <= size.z ? 'y' : 'z';
       const direction = axis === 'x' ? new Vector3(centre.x < middle.x ? -1 : 1, -0.3, 0.25)

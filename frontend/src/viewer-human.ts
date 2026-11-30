@@ -26,7 +26,7 @@ export function createViewerHuman(container: HTMLElement, current: () => HumanVi
     + ' stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
     + '<circle cx="12" cy="4" r="2.5"/><path d="M8 21v-7L5 10m11 11v-7l3-4M8 14V9h8v5M12 14v7"/></svg>';
   const hint = document.createElement('div'); hint.className = 'cad-human-hint'; hint.hidden = true;
-  hint.id = 'cad-human-help'; hint.textContent = help; hint.setAttribute('role', 'status');
+  hint.id = `${container.id}-human-help`; hint.textContent = help; hint.setAttribute('role', 'status');
   button.setAttribute('aria-describedby', hint.id);
   buttonFrame.append(button); tooltip.append(buttonFrame); tools.append(tooltip);
 

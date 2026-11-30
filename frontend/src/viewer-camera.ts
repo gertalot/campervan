@@ -144,3 +144,26 @@ export function createViewerCamera(container: HTMLElement, current: () => Camera
     },
   };
 }
+
+export function setupFieldOfView(fieldset: HTMLElement, camera: {
+  getFieldOfView(): number; setFieldOfView(value: number): void;
+}) {
+  const prefix = fieldset.id.replace(/-controls$/, '');
+  const label = document.createElement('label');
+  const input = document.createElement('input');
+  const value = document.createElement('output');
+  const hint = document.createElement('small');
+  input.id = `${prefix}-fov`; input.type = 'range'; input.min = '20'; input.max = '100'; input.step = '1';
+  input.value = String(camera.getFieldOfView());
+  label.htmlFor = input.id; value.htmlFor = input.id; value.id = `${input.id}-value`;
+  label.append('Field of view ', value);
+  hint.id = `${input.id}-hint`; hint.textContent = 'Perspective only · default 80°.';
+  input.setAttribute('aria-describedby', hint.id);
+  function show() {
+    value.value = `${input.value}°`;
+    input.setAttribute('aria-valuetext', `${input.value} degrees vertical`);
+  }
+  show();
+  input.oninput = () => { show(); camera.setFieldOfView(input.valueAsNumber); };
+  fieldset.querySelector('legend')!.after(label, input, hint);
+}

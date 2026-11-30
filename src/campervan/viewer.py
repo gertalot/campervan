@@ -18,7 +18,9 @@ if TYPE_CHECKING:
     from campervan.materials import StockFace
 
 
-def build_viewer_frames(model: Compound, parameters: Parameters) -> list[tuple[Literal["B", "D", "S"], str]]:
+def build_viewer_frames(
+    model: Compound, parameters: Parameters | None = None,
+) -> list[tuple[Literal["B", "D", "S"], str]]:
     """Use OCP's transport interface to capture a complete show, without a viewer connection."""
     from ocp_viewer_core.codec import default  # type: ignore[import-untyped]
     from ocp_viewer_core.comms import Comms, Session  # type: ignore[import-untyped]
@@ -54,7 +56,8 @@ def build_viewer_frames(model: Compound, parameters: Parameters) -> list[tuple[L
     transport = BundleComms()
     viewer = Viewer(Config(Session(transport), exclude_keys=()))
     viewer.show(model, reset_camera=Camera.KEEP, theme="dark", grid=False, tools=False, glass=False)
-    transport.send_data(motion_data(parameters))
+    if parameters is not None:
+        transport.send_data(motion_data(parameters))
     return transport.frames
 
 

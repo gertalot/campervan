@@ -1,11 +1,14 @@
+import { mountPositionSlider } from './position-slider';
 import * as api from './api';
 import { createController } from './controller';
+import { setupFieldOfView } from './viewer-camera';
 import { setupSidebarResize } from './sidebar';
 import { setupVisibility, createVisibilityButton, updateVisibilityButton } from './visibility';
 import { createCadViewer } from './viewer';
 import { setupMannequinControls } from './mannequin-controls';
 import { setupMaterials } from './materials';
 import { PlanningClient } from './planning-api';
+import { setupTrackSawPages } from './track-saw';
 import { setupTabs, showTab, onTab } from './tabs';
 import { setupCutting } from './cutting';
 import { defaultFloorPattern, type FloorPatternSettings } from './floor-pattern';
@@ -19,15 +22,6 @@ function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
   if (!found) throw new Error(`Missing element: ${id}`);
   return found as T;
-}
-function mountPositionSlider(row: HTMLElement, label: HTMLLabelElement, input: HTMLInputElement) {
-  const output = document.createElement('output');
-  output.htmlFor = input.id;
-  output.id = `${input.id}-value`;
-  label.htmlFor = input.id;
-  row.classList.add('parameter-row', 'position-row');
-  row.append(label, output, input);
-  return output;
 }
 const form = element<HTMLFormElement>('parameters');
 const fields = element('fields');
@@ -61,18 +55,7 @@ const viewer = createCadViewer(element('viewer'), () => visibility.restore(), me
 }, message => {
   for (const mode of ['seated', 'lying', 'lying-second']) element(`mannequin-${mode}-status`).textContent = message;
 }, pose => mannequinControls.fitted(pose));
-const fieldOfView = element<HTMLInputElement>('camera-fov');
-const fieldOfViewValue = element<HTMLOutputElement>('camera-fov-value');
-fieldOfView.value = String(viewer.getFieldOfView());
-function showFieldOfView() {
-  fieldOfViewValue.value = `${fieldOfView.value}°`;
-  fieldOfView.setAttribute('aria-valuetext', `${fieldOfView.value} degrees vertical`);
-}
-showFieldOfView();
-fieldOfView.addEventListener('input', () => {
-  showFieldOfView();
-  viewer.setFieldOfView(fieldOfView.valueAsNumber);
-});
+setupFieldOfView(element('camera-controls'), viewer);
 let scanComparison: ReturnType<typeof setupCadScanReference> | undefined;
 let scanCentreline: number | undefined;
 const seeInside = element<HTMLInputElement>('see-inside');
@@ -100,6 +83,7 @@ const mannequinControls = setupMannequinControls(
 const visibility = setupVisibility(element('visibility'), viewer, mannequinControls);
 let dirty = false;
 const planning = new PlanningClient();
+setupTrackSawPages(document.querySelector<HTMLTemplateElement>('#track-saw-page')!);
 setupTabs();
 if (!isStaticSite) {
   const { setupInspiration } = await import('./inspiration');
@@ -180,7 +164,7 @@ setCabinetSide(localStorage.getItem('campervan.cabinet-side')
   ?? (localStorage.getItem('campervan.mirror-layout') === 'false' ? 'left' : 'right'));
 localStorage.removeItem('campervan.mirror-layout');
 if (!isStaticSite) void planning.read();
-setupSidebarResize(element('sidebar-resizer'), element('sidebar'));
+setupSidebarResize(document.querySelectorAll<HTMLElement>('.sidebar-resizer'));
 
 const controller = createController(api, {
   setMannequins: settings => mannequinControls.restore(settings),

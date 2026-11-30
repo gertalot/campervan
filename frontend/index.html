@@ -8,6 +8,7 @@
   </head>
   <body>
     <header><h1>Campervan CAD</h1><nav aria-label="Project views">
+      <div class="project-tabs" role="tablist" aria-label="Project views">
       <button id="cad-tab" aria-controls="cad-panel" aria-pressed="true">CAD</button>
       <button id="bom-tab" aria-controls="bom-panel" aria-pressed="false">Bill of materials</button>
       <button id="plan-tab" aria-controls="plan-panel" aria-pressed="false">Plan</button>
@@ -15,9 +16,11 @@
       <button id="apriltags-tab" aria-controls="apriltags-panel" aria-pressed="false">AprilTags</button>
       <button id="floor-pattern-tab" aria-controls="floor-pattern-panel" aria-pressed="false">Floor pattern</button>
       <button id="inspiration-tab" aria-controls="inspiration-panel" aria-pressed="false">Inspiration</button>
+      </div>
+      <button type="button" id="jigs-menu" aria-haspopup="menu" aria-expanded="false">Jigs <span aria-hidden="true">▾</span></button>
     </nav><p id="status" role="status" aria-live="polite" aria-atomic="true">Connecting…</p></header>
     <main id="workspace">
-    <section id="cad-panel" aria-label="CAD">
+    <section class="cad-workspace" id="cad-panel" aria-label="CAD">
       <aside id="sidebar" aria-label="Model parameters">
         <div id="live-controls" aria-label="Live controls">
           <div id="cabinet-side-control" class="parameter-row cabinet-side-row">
@@ -32,15 +35,11 @@
           <div id="cad-floor-stripe"></div>
           <div id="cad-floor-angle"></div>
         </div>
-        <fieldset id="camera-controls">
+        <fieldset id="camera-controls" class="camera-controls">
           <legend>Camera</legend>
-          <label for="camera-fov">Field of view <output id="camera-fov-value" for="camera-fov">80°</output></label>
-          <input id="camera-fov" type="range" min="20" max="100" step="1" value="80"
-            aria-describedby="camera-fov-hint" />
-          <small id="camera-fov-hint">Perspective only · default 80°.</small>
           <label class="see-inside"><input type="checkbox" id="see-inside" /> See inside</label>
         </fieldset>
-        <fieldset id="visibility">
+        <fieldset id="visibility" class="model-visibility">
           <legend>Visibility</legend>
           <ul>
             <li data-category="vehicle">
@@ -98,9 +97,9 @@
           <p id="error" hidden></p>
         </div>
       </aside>
-      <div id="sidebar-resizer" role="separator" tabindex="0" aria-label="Sidebar width"
+      <div class="sidebar-resizer" id="sidebar-resizer" role="separator" tabindex="0" aria-label="Sidebar width"
         aria-orientation="vertical" aria-controls="sidebar"></div>
-      <div id="viewer" aria-label="Interactive CAD viewer"></div>
+      <div class="model-viewport" id="viewer" aria-label="Interactive CAD viewer"></div>
     </section>
     <section id="plan-panel" aria-label="Conversion plan" hidden></section>
     <section id="bom-panel" aria-label="Bill of materials" hidden></section>
@@ -108,6 +107,67 @@
     <section id="apriltags-panel" aria-label="AprilTag PDF generator" hidden></section>
     <section id="floor-pattern-panel" aria-label="Floor pattern drawing" hidden></section>
     <section id="inspiration-panel" aria-label="Interior inspiration" hidden></section>
+    <template id="track-saw-page">
+    <section class="cad-workspace" hidden>
+      <aside aria-label="Saw model controls">
+        <h2></h2>
+        <p class="dimension-hint">DeWalt DWE565-XE</p>
+        <fieldset class="track-length"><legend>Track length (mm)</legend>
+          <div class="segmented-choice">
+            <label><input type="radio" name="track-length" value="track-saw" checked /><span>1220</span></label>
+            <label><input type="radio" name="track-length" value="track-saw-2500" /><span>2500</span></label>
+          </div>
+        </fieldset>
+        <fieldset><legend>Position</legend>
+          <div class="jig-motions"></div>
+          <p class="dimension-hint">Drag the motor or handle to plunge. Zero depth is the top surface of the workpiece.
+            Drag the baseplate to lift the saw. Drag the frame to lift both parts.
+            <span data-slide-hint hidden>Drag either runner to slide along the track.</span></p>
+        </fieldset>
+        <fieldset class="camera-controls"><legend>Camera</legend></fieldset>
+        <fieldset class="model-visibility"><legend>Visibility</legend><ul class="jig-parts"></ul></fieldset>
+        <details class="jig-dimensions"><summary>Model dimensions</summary>
+          <dl>
+            <dt>Finished laminate width</dt><dd>166.25 mm to the track-side edge of the kerf</dd>
+            <dt>Baseplate</dt><dd>167 × 298.5 × 4 mm</dd>
+            <dt>Front lip, top above sole</dt><dd>6 mm</dd>
+            <dt>Blade diameter / kerf</dt><dd>184 mm / 2 mm</dd>
+            <dt>Blade centre from right edge</dt><dd>40 mm assumed</dd>
+            <dt>Opening from right edge</dt><dd>19–85 mm</dd>
+            <dt>Rear anchor from right edge</dt><dd>29–92 mm</dd>
+            <dt>Shoe support</dt><dd>Two 8 mm laminate runners support the shoe and the 12 mm MDF frame</dd>
+            <dt>Tab pivots</dt><dd>Four Taskmaster M6 × 13 mm inserts (0035526)</dd>
+            <dt>Clamp screws</dt><dd>One M6 × 15 mm pressure screw per tab, 26 mm from the pivot</dd>
+            <dt>Insert depth into runner</dt><dd>1 mm, with 7 mm below each insert</dd>
+          </dl>
+          <p data-stock="t-square-track" hidden>The saw-facing surface of the 250 mm square fence sits 120 mm from the far end of the track.
+            The 12 mm leg stands vertically with its outer face toward the saw.
+            The 20 mm leg lies flat under the laminate and extends away from the saw.</p>
+          <p data-stock="track-saw" hidden>The 1,220 mm track uses two 610 × 166.25 × 8 mm laminate sections.
+            Their factory click ends meet in the middle. Cut one 1,220 mm length from each 2 m aluminium bar.
+            Each offcut measures 780 mm less the saw kerf.</p>
+          <p data-stock="track-saw-2500" hidden>The laminate lengths are 642.5, 1,215 and 642.5 mm.
+            From the rear, the lower aluminium layer starts with 500 mm and ends with 2,000 mm.
+            The upper layer starts with 2,000 mm and ends with 500 mm.</p>
+          <p data-stock="parallel-guide" hidden>Two 827 mm double T-tracks run across the ends of the sled.
+            The upper slots sit on the laminate. The lower slots open beyond its ends.
+            The 339 mm sled has 0.25 mm clearance at each end. The rail cross-section is approximate.
+            Move fence shows the finished strip width, from 0.0 to 500.0 mm. At zero, the track-to-fence gap is 2.0 mm.</p>
+          <p>Right and left refer to the view from the rear. The photos supply the other dimensions.
+            The blade starts flush with the sole.</p>
+          <p>The four aluminium tabs clamp the steel baseplate. Lift the saw to see the tabs in the released position.
+            The animation links lower guard rotation to blade depth. The depth range uses the saw’s rated 65 mm travel.
+            With the sled seated, the shoe sits <span data-shoe-height></span> mm above the workpiece.
+            In the model, the gearbox touches the inner runner when the blade extends 55 mm below the shoe.
+            At full depth, the modelled upper guard intersects the runner and track.</p>
+        </details>
+        <p class="feedback" role="status"></p>
+      </aside>
+      <div class="sidebar-resizer" role="separator" tabindex="0" aria-label="Sidebar width"
+        aria-orientation="vertical"></div>
+      <div class="model-viewport" aria-label="Interactive circular saw model"></div>
+    </section>
+    </template>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

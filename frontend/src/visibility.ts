@@ -21,6 +21,31 @@ export const categories: Record<string, string[]> = {
   ],
 };
 
+type ModelStates = {
+  ready: boolean;
+  getStates(): Record<string, number[]>;
+  setStates(states: Record<string, number[]>): void;
+};
+
+export function modelVisibility(viewer: ModelStates | undefined, paths: string[]) {
+  const states = viewer?.ready ? viewer.getStates() : {};
+  const visible = Object.entries(states)
+    .filter(([path]) => paths.some(root => path === root || path.startsWith(`${root}/`)))
+    .map(([, state]) => state.some(value => value === 1));
+  if (!visible.length || visible.every(Boolean)) return 'shown';
+  return visible.some(Boolean) ? 'mixed' : 'hidden';
+}
+
+export function applyModelVisibility(viewer: ModelStates, rules: Record<string, boolean>) {
+  const states: Record<string, number[]> = {};
+  const hidden = Object.keys(rules).filter(path => !rules[path]);
+  for (const [path, state] of Object.entries(viewer.getStates())) {
+    const visible = !hidden.some(root => path === root || path.startsWith(`${root}/`));
+    states[path] = state.map(value => value === 3 ? 3 : Number(visible));
+  }
+  viewer.setStates(states);
+}
+
 interface VisibilityViewer {
   setVisibility(rules: Record<string, boolean>): void;
   setExcludedComponents(paths: string[]): void;
