@@ -24,6 +24,7 @@ export function setupTrackSawPages(template: HTMLTemplateElement) {
     panel.querySelector('.sidebar-resizer')!.setAttribute('aria-controls', sidebar.id);
     panel.querySelector('.camera-controls')!.id = `${jig.prefix}-camera-controls`;
     if (jig.slug !== 'track-saw') panel.querySelector('.track-length')!.remove();
+    if (jig.slug === 'parallel-guide') panel.querySelector('[data-laminate-width]')!.textContent = '166.25 mm to the cut line';
     template.before(panel);
     setupTrackSaw(panel, jig);
   }

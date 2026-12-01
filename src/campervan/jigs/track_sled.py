@@ -42,7 +42,8 @@ TRACK_TOP = -LAMINATE_THICKNESS
 CUT_EDGE = BLADE_X - KERF / 2
 FENCE_SIDE_TOOTH = CUT_EDGE + KERF
 TRACK_LEFT = FRAME_LEFT - 20.0
-GRIP_WIDTH, GRIP_THICKNESS = 40.0, 3.0
+GRIP_WIDTH, GRIP_THICKNESS = 75.0, 1.5
+GRIP_OVERHANG = 2.0
 ANGLE_RETURN, ANGLE_DROP, ANGLE_WALL, ANGLE_LENGTH = 20.0, 12.0, 1.4, 250.0
 FENCE_SETBACK = 100.0  # From the far end of the track to the end of the horizontal leg
 BOARD_BOTTOM = TRACK_TOP - LAMINATE_THICKNESS
@@ -52,7 +53,7 @@ MDF = Color(0.64, 0.50, 0.34)
 ZINC = Color(0.72, 0.71, 0.63)
 LAMINATE = Color(0.68, 0.48, 0.31)
 RUNNER = Color(0.52, 0.35, 0.21)
-EVA = Color(0.16, 0.17, 0.18)
+RUBBER = Color(0.16, 0.17, 0.18)
 
 SLED = "Sled"
 FRAME = "MDF frame"
@@ -62,19 +63,6 @@ CLAMPS = "Clamp tabs"
 CLAMP_ENDS = (("Rear", FRAME_REAR, 1), ("Front", SHOE_LENGTH + FIT, -1))
 CLAMP_SIDES = (("wide side", -149.0, 1), ("narrow side", -10.0, -1))
 PRESSURE_SCREW = "M6 × 15 pressure screw"
-
-
-def universal_t_track(length: int) -> Solid:
-    """Surface-mounted aluminium section from the supplied inch drawing."""
-    inch = 25.4
-    width = 3 / 4 * inch
-    step = 3 / 32 * inch
-    track = box_at(TRACK_LEFT, FRAME_REAR, TRACK_TOP, width, length, 3 / 8 * inch)
-    # From the floor up: lower recess, wide bolt-head slot, narrow mouth.
-    for level, fraction in enumerate((7 / 16, 9 / 16, 3 / 8), start=1):
-        slot = fraction * inch
-        track -= box_at(TRACK_LEFT + (width - slot) / 2, FRAME_REAR, TRACK_TOP + level * step, slot, length, step)
-    return track
 
 
 def square_fence(end_y: float) -> Solid:
@@ -124,14 +112,24 @@ def double_t_track(inner_y: float, outward: int, length: float) -> Solid:
     return Solid.extrude(Face(profile), (length, 0, 0))
 
 
+def grip_strips(y: float, length: float, suffix: str = "") -> list[Solid]:
+    strips = []
+    for x, label in ((TRACK_LEFT, "Outer grip strip"), (CUT_EDGE - GRIP_WIDTH, "Trimmed edge strip")):
+        strip = box_at(x, y, BOARD_BOTTOM - GRIP_THICKNESS, GRIP_WIDTH, length, GRIP_THICKNESS)
+        strips.append(named(strip, label + suffix, RUBBER))
+    return strips
+
+
 def parallel_track(spec: ParallelGuideSpec) -> Compound:
     gap = SLED_LENGTH + 2 * FIT
     rear = FRAME_REAR - FIT
     board_length = gap + 2 * DOUBLE_HALF_WIDTH
-    board = box_at(TRACK_LEFT, rear - DOUBLE_HALF_WIDTH, BOARD_BOTTOM,
+    board_y = rear - DOUBLE_HALF_WIDTH
+    board = box_at(TRACK_LEFT, board_y, BOARD_BOTTOM,
                    CUT_EDGE - TRACK_LEFT, board_length, LAMINATE_THICKNESS)
     return Compound(label="Track", children=[
         named(board, "Laminate base", LAMINATE),
+        *grip_strips(board_y, board_length),
         guide_rib((gap,), rear),
         named(double_t_track(rear, -1, spec.cross_rail_length), "Rear double T-track", ALUMINIUM),
         named(double_t_track(rear + gap, 1, spec.cross_rail_length), "Front double T-track", ALUMINIUM),
@@ -146,27 +144,20 @@ def guide_track(spec: TrackSpec) -> Compound:
     parts: list[Solid | Compound] = []
     board_y = y
     for i, section in enumerate(spec.board_lengths, start=1):
-        board = box_at(x, board_y, BOARD_BOTTOM, CUT_EDGE - x, section, LAMINATE_THICKNESS)
+        board = box_at(x, board_y, BOARD_BOTTOM, CUT_EDGE - GRIP_OVERHANG - x, section, LAMINATE_THICKNESS)
         label = f"{section} mm laminate track"
         if len(spec.board_lengths) > 1:
             label += f" section {i}"
         parts.append(named(board, label, LAMINATE))
         board_y += section
-    grip_sections = [(y, float(length), "")]
     if spec.t_square:
         fence_end = y + length - FENCE_SETBACK
-        parts.append(named(universal_t_track(length), "Universal T-track", ALUMINIUM))
         parts.append(named(square_fence(fence_end), "250 mm square fence", ALUMINIUM))
-        grip_sections = [(y, fence_end - ANGLE_RETURN - y, ""), (fence_end, FENCE_SETBACK, " (far end)")]
+        parts.extend(grip_strips(y, fence_end - ANGLE_RETURN - y))
+        parts.extend(grip_strips(fence_end, FENCE_SETBACK, " (far end)"))
+    else:
+        parts.extend(grip_strips(y, length))
     parts.append(guide_rib(spec.lower_bar_lengths, y))
-    for start, label in (
-        (x, "Outer grip strip"),
-        (RAIL_X + (BAR_WIDTH - GRIP_WIDTH) / 2, "Centre grip strip"),
-        (CUT_EDGE - GRIP_WIDTH, "Trimmed edge strip"),
-    ):
-        for grip_y, grip_length, suffix in grip_sections:
-            strip = box_at(start, grip_y, BOARD_BOTTOM - GRIP_THICKNESS, GRIP_WIDTH, grip_length, GRIP_THICKNESS)
-            parts.append(named(strip, label + suffix, EVA))
     return Compound(label="Track", children=parts)
 
 
@@ -192,16 +183,16 @@ def build_track_assembly(spec: JigSpec) -> Compound:
     runner_parts = {"wide side": outer, "narrow side": inner}
 
     members, inserts, clamps = [], [], []
-    inner_width = SHOE_WIDTH + 2 * FIT
+    side_length = SHOE_LENGTH + 2 * FIT
     for side, x in (("Wide", FRAME_LEFT), ("Narrow", FIT)):
-        rail = box_at(x, FRAME_REAR, 0, FRAME_WIDTH, SLED_LENGTH, MDF_THICKNESS)
+        rail = box_at(x, -FIT, 0, FRAME_WIDTH, side_length, MDF_THICKNESS)
         members.append(named(rail, f"{side} side rail", MDF))
 
     seat_floor = MDF_THICKNESS - INSERT_LENGTH
     screw = socket_screw()
     pivot_tip = MDF_THICKNESS + TAB_THICKNESS - SCREW_LENGTH
     for end, y, inward in CLAMP_ENDS:
-        rail = box_at(-SHOE_WIDTH - FIT, y, 0, inner_width, FRAME_WIDTH, MDF_THICKNESS)
+        rail = box_at(FRAME_LEFT, y, 0, FRAME_OFFSET - FRAME_LEFT, FRAME_WIDTH, MDF_THICKNESS)
         cy = y + FRAME_WIDTH / 2
         for side, cx, _ in CLAMP_SIDES:
             axis = Plane(origin=(cx, cy, seat_floor))
@@ -269,7 +260,7 @@ def sled_motions(spec: JigSpec) -> dict[str, Any]:
             },
         ],
     )
-    workpiece_z = BOARD_BOTTOM if isinstance(spec, ParallelGuideSpec) else BOARD_BOTTOM - GRIP_THICKNESS
+    workpiece_z = BOARD_BOTTOM - GRIP_THICKNESS
     plunge["depthRange"] = [workpiece_z, workpiece_z + MAX_CUT]
     saw_lift_tracks: list[dict[str, Any]] = [{"path": saw, "axis": "z", "travel": 125}]
     # Show the released clamps from the first visible increment of saw lift.

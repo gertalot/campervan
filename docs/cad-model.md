@@ -1506,10 +1506,9 @@ The blade marking in the side photo gives 60 teeth. The manual confirms the 184 
 
 
 The steel shoe rests directly on two laminate runners. The MDF frame measures 207.5 × 339 mm overall.
+The front and rear rails span the full 207.5 mm width. The two 299 mm side rails fit between them.
 The demonstration uses a 500 mm track. The track and runners use 8 mm laminate.
-The laminate track extends 20 mm beyond the left edge of the sled. A 500 mm aluminium T-track sits on this ledge.
-Its outer face sits flush with the laminate and outer EVA strip. Its inner face clears the sled by 0.95 mm.
-The supplied drawing gives a 3/4 × 3/8 inch section with a 3/8 inch slot opening facing up.
+The laminate track extends 20 mm beyond the left edge of the sled.
 Two 20 × 3 mm aluminium bars sit one above the other to form the 6 mm guide rib.
 Each bar has a 0.5 mm radius on its four long edges. The sled has 2 mm clearance above the rib and 0.2 mm on each side.
 Both runners extend the full 339 mm length of the sled. The outer runner covers 56.05 mm from the wide edge of the frame.
@@ -1532,17 +1531,20 @@ The saw lift control shows the tabs in their released position. The model shows 
 A 250 mm length of 20 × 12 × 1.4 mm unequal aluminium angle runs across the track at 90° to the guide rib.
 The 12 mm leg drops on the saw side. Its flat outer face points toward the saw and registers against the workpiece edge.
 The 20 mm leg lies flat under the laminate and ends 100 mm from the far end of the track.
-The angle ends flush with the blade-side laminate edge. This gives the aluminium zero nominal clearance from the teeth.
+The angle ends at the cut line. This gives the aluminium zero nominal clearance from the teeth.
 [Bunnings NZ, Rapid unequal angle (0191475)](https://www.bunnings.co.nz/rapid-20-x-12-x-1-4mm-x-1m-aluminium-unequal-angle_p0191475)
 
-Each 40 × 3 mm EVA strip has a 20 mm gap for the angle and continues for 100 mm beyond it.
-The centre strip sits directly below the aluminium guide bar.
-On each track with EVA strips, the 166.25 mm wide laminate and the blade-side strip end at the track-side edge of the kerf.
+All jigs use two 75 × 1.5 mm insertion rubber strips under the track. The left strip sits flush with the left track edge.
+The other strip ends at the track side of the blade kerf. The gap between the strips is 16.25 mm.
+On the T-Square Track, each strip has a 20 mm gap for the angle and continues for 100 mm beyond it.
+On the T-Square Track and both Track Saw lengths, the rubber projects 2 mm beyond the 164.25 mm wide laminate.
+[Para Rubber insertion strip, 1.5 × 75 mm](https://pararubber.co.nz/product/rubber-insertion-strip/?attribute_size=1.5mm+x+75mm)
+
 The saw body pivots on the front pin at Y = 258 mm, Z = 23 mm. The baseplate stays on the sled.
-The blade starts flush with the sole, 19 mm above the underside of the uncompressed EVA strips.
+The blade starts flush with the sole, 17.5 mm above the underside of the uncompressed rubber strips.
 The depth control reads 0.0 mm when the lowest tooth reaches that plane. Positive depth extends below the track.
-Lifting the saw or sled changes the reading by the lift distance. The 65 mm rated depth gives +46.0 mm at full travel
-with both lifts at zero. The estimated gearbox reaches the inner runner at +36 mm. The actual usable depth needs measurement.
+Lifting the saw or sled changes the reading by the lift distance. The 65 mm rated depth gives +47.5 mm at full travel
+with both lifts at zero. The estimated gearbox reaches the inner runner at +37.5 mm. The actual usable depth needs measurement.
 The animation links lower guard rotation to blade depth. This timing causes the early overlap with the track board.
 The animation cannot establish a cut-depth limit for the lower guard.
 At full depth, the modelled fixed upper guard intersects the inner runner and track board.
@@ -1559,21 +1561,21 @@ Each jig saves its slider positions in this browser. A page reload restores the 
 Track Saw also restores the selected track length.
 
 The **Track Saw** menu item uses the same saw, sled, controls and track cross-section.
-Select **1220** or **2500** under **Track length (mm)**. Both tracks omit the side T-track.
+Select **1220** or **2500** under **Track length (mm)**.
 The 339 mm sled has 881 mm of fully supported travel on the shorter track and 2,161 mm on the longer track.
 The selector uses native radio buttons for pointer and keyboard access.
 [W3C radio group pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/)
 
 #### 1,220 mm track
 
-Cut two 610 × 166.25 × 8 mm sections from separate 1,215 × 195 × 8 mm HanWood Hyde Park planks.
+Cut two 610 × 164.25 × 8 mm sections from separate 1,215 × 195 × 8 mm HanWood Hyde Park planks.
 Keep one matching factory click end on each section. Join the ends and trim the outside ends to the finished length.
 The model represents the click joint with two flat faces at 610 mm.
 [Bunnings NZ, HanWood Hyde Park (8902215)](https://www.bunnings.co.nz/hanwood-2-15m2-8mm-laminate-hyde-park_p8902215)
 
 Cut one continuous 1,220 mm length from each of two 2,000 × 20 × 3 mm Rapid aluminium flat bars.
 Stack the two lengths to form the 6 mm rib. Each bar leaves 780 mm less the cut kerf.
-All three EVA strips extend the full track length.
+Both rubber strips extend the full track length.
 [Bunnings NZ, Rapid flat bar (0191453)](https://www.bunnings.co.nz/rapid-20-x-3mm-x-2m-aluminium-flat-bar_p0191453)
 
 #### 2,500 mm track
@@ -1592,8 +1594,8 @@ Two 827 mm Carbatec double T-tracks run perpendicular to the blade, one at each 
 The rails start at the outer laminate edge and extend 660.75 mm beyond the blade-side laminate edge.
 Each upward slot sits on the 8 mm laminate. Each downward slot opens beyond the laminate end for fence attachments.
 The rails have 339.5 mm between their inner faces. This leaves 0.25 mm at each end of the seated 339 mm sled.
-Both layers of the guide rib end flush against those faces. The bare laminate rests directly on the workpiece.
-The seated saw shoe is 16 mm above the workpiece.
+Both layers of the guide rib end flush against those faces. Both rubber strips run the full length of the laminate.
+The blade-side strip sits flush with the blade-side laminate edge. The seated saw shoe is 17.5 mm above the workpiece.
 
 The cross-section follows Carbatec’s end photo. Its 32 × 12 mm envelope and slot dimensions are display estimates.
 For a cut size, add the actual width of both supported rail halves to the 339.5 mm gap.
