@@ -83,7 +83,7 @@ const mannequinControls = setupMannequinControls(
 const visibility = setupVisibility(element('visibility'), viewer, mannequinControls);
 let dirty = false;
 const planning = new PlanningClient();
-setupTrackSawPages(document.querySelector<HTMLTemplateElement>('#track-saw-page')!);
+const jigPages = setupTrackSawPages(document.querySelector<HTMLTemplateElement>('#track-saw-page')!);
 setupTabs();
 if (!isStaticSite) {
   const { setupInspiration } = await import('./inspiration');
@@ -367,6 +367,7 @@ const controller = createController(api, {
     if (name === 'table_mount') refreshTableEyes();
   },
   setStatus(model) {
+    jigPages.setSession(model.session_id);
     materials.onStatus(model);
     cutting.onStatus(model);
     const previous = model.published_revision !== null && model.published_revision !== model.requested_revision;

@@ -12,7 +12,7 @@ interface AssemblyNode { id: string; name: string; parts?: AssemblyNode[] }
 interface JigMotion extends Motion { depthRange?: [number, number] }
 
 export function setupTrackSawPages(template: HTMLTemplateElement) {
-  for (const jig of jigs) {
+  const pages = jigs.map(jig => {
     const panel = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
     panel.id = `${jig.slug}-panel`;
     const title = panel.querySelector('h2')!;
@@ -26,8 +26,9 @@ export function setupTrackSawPages(template: HTMLTemplateElement) {
     if (jig.slug !== 'track-saw') panel.querySelector('.track-length')!.remove();
     if (jig.slug === 'parallel-guide') panel.querySelector('[data-laminate-width]')!.textContent = '166.25 mm to the cut line';
     template.before(panel);
-    setupTrackSaw(panel, jig);
-  }
+    return setupTrackSaw(panel, jig);
+  });
+  return { setSession(id: string) { for (const page of pages) page.setSession(id); } };
 }
 
 function setupTrackSaw(panel: HTMLElement, jig: Jig) {
@@ -168,10 +169,13 @@ function setupTrackSaw(panel: HTMLElement, jig: Jig) {
   let connection: ReturnType<typeof viewport.connect> | undefined;
   let request: AbortController | undefined;
   let loaded = '';
+  let session: string | undefined;
+  let loadedSession: string | undefined;
   async function show() {
+    if (!isStaticSite && session === undefined) return;
     const slug = lengths?.querySelector<HTMLInputElement>('input:checked')?.value ?? jig.slug;
     request?.abort();
-    if (slug === loaded) { status.textContent = ''; return; }
+    if (slug === loaded && session === loadedSession) { status.textContent = ''; return; }
     request = new AbortController();
     const { signal } = request;
     status.textContent = 'Loading the saw model…';
@@ -196,6 +200,7 @@ function setupTrackSaw(panel: HTMLElement, jig: Jig) {
       }
       for (const note of panel.querySelectorAll<HTMLElement>('[data-stock]')) note.hidden = note.dataset.stock !== slug;
       loaded = slug;
+      loadedSession = session;
       if (lengths) localStorage.setItem(lengthKey, slug);
       status.textContent = '';
     } catch (error) {
@@ -211,4 +216,11 @@ function setupTrackSaw(panel: HTMLElement, jig: Jig) {
     if (tab !== jig.tab) { request?.abort(); drag.cancel(); viewport.deactivate(); }
     else void show();
   });
+  return {
+    setSession(id: string) {
+      if (isStaticSite || session === id) return;
+      session = id;
+      if (!panel.hidden) void show();
+    },
+  };
 }

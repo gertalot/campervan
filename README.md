@@ -56,6 +56,8 @@ Open **http://127.0.0.1:5173**. You can open multiple CAD tabs. Each receives th
 
 Edit the model in `src/campervan/cad/` or change dimensions in the app. Dimension changes rebuild geometry; sliders
 and dragging move the existing model in the browser. The development services reload source changes.
+When you edit a Python file in `src/campervan/jigs/`, the open jig updates in place after the API reloads.
+Other jigs load the new geometry when you open them.
 
 ## Saved project
 
