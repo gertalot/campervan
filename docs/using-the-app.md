@@ -349,7 +349,7 @@ The thin grey centre circle and cross default to 10 mm diameter. Adjust the diam
 it overlays encoded cells and may affect detection. Tags are generated in OpenCV's orientation convention
 (`MarkerAprilTag/Upright=0` in RTAB-Map versions exposing that setting).
 
-This generator requires the local Python API and is excluded from static exports.
+The static site includes the default A4 PDF. Use the local app to generate a PDF with custom settings.
 
 The form uses visible labels with explicit units, native number constraints and textual error/status feedback,
 following W3C guidance on [labels](https://www.w3.org/WAI/tutorials/forms/labels/) and

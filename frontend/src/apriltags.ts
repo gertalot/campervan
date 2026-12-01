@@ -1,9 +1,28 @@
 import { request } from './api';
+import { assetUrl, isStaticSite, readSnapshotPart } from './site-runtime';
 import './apriltags.css';
 
 interface Layout { columns: number; rows: number; per_page: number; pages: number; marker_length_mm: number }
 
 export function setupAprilTags(panel: HTMLElement) {
+  if (isStaticSite) {
+    panel.innerHTML = `
+      <div class="apriltags-content">
+        <h2>AprilTags</h2>
+        <p class="tag-summary"></p>
+        <p><a download href="${assetUrl('apriltags-36h11.pdf')}">Download the 36h11 tags (PDF)</a></p>
+        <p>Print at <strong>100% / actual size</strong>. Use the local app for custom tag sheets.</p>
+      </div>`;
+    const summary = panel.querySelector<HTMLElement>('.tag-summary')!;
+    void readSnapshotPart<Layout & { start_id: number; count: number; size_mm: number;
+      paper_width_mm: number; paper_height_mm: number }>('apriltags').then(tags => {
+      const last = tags.start_id + tags.count - 1;
+      summary.textContent = `IDs ${tags.start_id}–${last} · ${tags.pages} pages · ${tags.paper_width_mm} × `
+        + `${tags.paper_height_mm} mm paper. Each tag is ${tags.size_mm} mm wide with its white border. `
+        + `RTAB-Map Marker/Length: ${tags.marker_length_mm / 1000} m.`;
+    }).catch(reason => { summary.textContent = String(reason); });
+    return;
+  }
   panel.innerHTML = `
     <div class="apriltags-content">
       <h2>AprilTags</h2>

@@ -14,6 +14,7 @@ The model uses parametric Python geometry built with [build123d](https://github.
 | Bill of materials | Track materials, suppliers, costs and purchases, with categories, filters and totals. |
 | Plan | Break the conversion into nested tasks, with notes, tables and linked purchases. |
 | Cut list | See individual pieces and sheet layouts, allowing for kerf, grain direction and available stock. |
+| Fabric | See the Marlo cutting layout and cut sizes for the three cushion covers. |
 | AprilTags | Generate a PDF of unique 36h11 tags, automatically fitted to the selected paper and print dimensions. |
 | Inspiration | Browse photos of Twin Peaks-themed rooms and DIY van interiors. Each photo links to its source. |
 | Jigs → T-Square Track | Inspect the DeWalt saw and the 500 mm track with its 250 mm square fence. Use a slider or drag the handle to plunge, the baseplate to lift, or either runner to slide. |
@@ -80,7 +81,7 @@ Camera, category visibility and moving-part pose preferences stay in browser sto
 ## Share the design
 
 `make site` exports an interactive snapshot to `site/`, including the model, saved cutting layouts, BOM and purchases.
-The Plan page and its document are excluded from the static site.
+Visitors can open Fabric, AprilTags, Floor pattern and Inspiration. The Plan page and its document stay local.
 Visitors can explore the design; editing requires the local app.
 See [static export and GitHub Pages](docs/static-site.md) for publishing instructions.
 

@@ -357,6 +357,7 @@ def create_app() -> FastAPI:
         @app.get("/cad", include_in_schema=False)
         @app.get("/plan", include_in_schema=False)
         @app.get("/cuts", include_in_schema=False)
+        @app.get("/fabric", include_in_schema=False)
         @app.get("/jigs/track-saw", include_in_schema=False)
         @app.get("/jigs/t-square-track", include_in_schema=False)
         @app.get("/jigs/parallel-guide", include_in_schema=False)

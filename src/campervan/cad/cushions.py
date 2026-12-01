@@ -81,13 +81,12 @@ def cushion_layout(p: Parameters, bench: str) -> tuple[Cushion, ...]:
     if foam >= min(width / 2, cross_length, length):
         raise ValueError("Upright backrests must leave room on both seat cushions.")
     if bench == "Long bench":
-        seat_width = width - 1.0  # Recess the foam 1 mm from the aisle face of the rail.
         return (
             Cushion(
                 "Long seat",
-                (seat_width, length, foam),
-                (seat_width / 2, length / 2, flat_z),
-                (backrest_height + seat_width / 2, length / 2, flat_z),
+                (width, length, foam),
+                (width / 2, length / 2, flat_z),
+                (backrest_height + width / 2, length / 2, flat_z),
                 flat,
                 (0.19, 0.47, 0.63),
             ),

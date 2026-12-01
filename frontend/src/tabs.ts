@@ -7,9 +7,9 @@ export const jigs = [
   { slug: 'parallel-guide', tab: 'jigs/parallel-guide', title: 'Parallel Guide', prefix: 'parallel', storage: 'parallel-guide' },
 ] as const;
 export type Jig = typeof jigs[number];
-export type Tab = Jig['tab'] | 'cad' | 'scan' | 'bom' | 'plan' | 'cuts' | 'apriltags' | 'floor-pattern' | 'inspiration';
-const tabs: readonly Tab[] = isStaticSite ? ['cad', 'bom', 'cuts', 'floor-pattern']
-  : ['cad', 'bom', 'plan', 'cuts', 'apriltags', 'floor-pattern', 'inspiration'];
+export type Tab = Jig['tab'] | 'cad' | 'scan' | 'bom' | 'plan' | 'cuts' | 'fabric' | 'apriltags' | 'floor-pattern' | 'inspiration';
+const projectTabs: readonly Tab[] = ['cad', 'bom', 'plan', 'cuts', 'fabric', 'apriltags', 'floor-pattern', 'inspiration'];
+const tabs = projectTabs.filter(tab => tab !== 'plan' || !isStaticSite);
 type Listener = (tab: Tab, role?: string) => void;
 let current: Tab = 'cad';
 let currentRole: string | undefined;
@@ -76,7 +76,7 @@ export function setupTabs() {
     menu.close();
     const jig = jigs.find(item => path.replace(/\/$/, '') === `/${item.tab}`);
     if (jig) { showTab(jig.tab, undefined, false); return; }
-    const match = path.match(/^\/(cad|scan|bom|plan|cuts|apriltags|floor-pattern|inspiration)(?:\/([^/]+))?\/?$/);
+    const match = path.match(/^\/(cad|scan|bom|plan|cuts|fabric|apriltags|floor-pattern|inspiration)(?:\/([^/]+))?\/?$/);
     const requested = (match?.[1] as Tab) ?? 'cad';
     showTab(requested, match?.[2] ? decodeURIComponent(match[2]) : undefined, false);
     if (isStaticSite && (!location.hash || !tabs.includes(requested))) history.replaceState(null, '', '#/cad');

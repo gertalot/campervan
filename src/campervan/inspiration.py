@@ -21,21 +21,23 @@ class Photo(TypedDict):
     favourite: NotRequired[bool]
 
 
+def available_photos(directory: Path) -> list[Photo]:
+    catalogue = json.loads((directory / "catalogue.json").read_text(encoding="utf-8"))
+    return [photo for photo in catalogue if (directory / "images" / f"{photo['id']}.webp").is_file()]
+
+
 def register_inspiration(app: FastAPI, directory: Path) -> None:
     images = directory / "images"
     catalogue_path = directory / "catalogue.json"
     route = "/api/v1/inspiration"
 
-    def read_catalogue() -> list[Photo]:
-        return json.loads(catalogue_path.read_text(encoding="utf-8"))
-
     @app.get(route)
     async def gallery() -> list[Photo]:
-        return [photo for photo in read_catalogue() if (images / f"{photo['id']}.webp").is_file()]
+        return available_photos(directory)
 
     @app.put(f"{route}/{{photo_id}}/favourite")
     async def set_favourite(photo_id: PhotoId, favourite: Annotated[bool, Body(embed=True)]) -> bool:
-        catalogue = read_catalogue()
+        catalogue: list[Photo] = json.loads(catalogue_path.read_text(encoding="utf-8"))
         photo = next((entry for entry in catalogue if entry["id"] == photo_id), None)
         if photo is None or not (images / f"{photo_id}.webp").is_file():
             raise HTTPException(status_code=404, detail="Photo no longer in the gallery.")

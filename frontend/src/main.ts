@@ -11,8 +11,10 @@ import { PlanningClient } from './planning-api';
 import { setupTrackSawPages } from './track-saw';
 import { setupTabs, showTab, onTab } from './tabs';
 import { setupCutting } from './cutting';
+import { setupFabric } from './fabric';
 import { defaultFloorPattern, type FloorPatternSettings } from './floor-pattern';
 import { setupFloorDrawing } from './floor-drawing';
+import { setupInspiration } from './inspiration';
 import { setupAprilTags } from './apriltags';
 import { setupCadScanReference } from './cad-scan-reference';
 import { isStaticSite, readSnapshotPart } from './site-runtime';
@@ -85,10 +87,10 @@ let dirty = false;
 const planning = new PlanningClient();
 const jigPages = setupTrackSawPages(document.querySelector<HTMLTemplateElement>('#track-saw-page')!);
 setupTabs();
+setupFabric(element('fabric-panel'));
+setupInspiration(element('inspiration-panel'));
+setupAprilTags(element('apriltags-panel'));
 if (!isStaticSite) {
-  const { setupInspiration } = await import('./inspiration');
-  setupInspiration(element('inspiration-panel'));
-  setupAprilTags(element('apriltags-panel'));
   const { setupPlanner } = await import('./planner');
   setupPlanner(element('plan-panel'), planning);
 }

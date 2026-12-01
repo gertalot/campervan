@@ -995,11 +995,11 @@ spare clearance; the current estimated hatch shape conflicts with that reference
 to be reconciled. This discrepancy is not evidence that the real bag needs more space.
 
 `cushions.py` builds three foam blocks using the shared 100mm thickness.
-The long seat is 599 × 1280mm. Its aisle edge sits 1mm inside the outer rail face in both bed positions.
+The long seat is 600 × 1280 mm. Its aisle edge is flush with the outer rail face in both bed positions.
 The fixed cross seat is 1070 × 580mm.
 The orange backrest is 470 × 1280, retaining its seated bottom elevation and 100mm thickness. Its height follows
 the difference between bed width and long-bench width. The former two green backrests are removed.
-At full conversion, the orange backrest spans X22–492 and the long seat spans X492–1091.
+At full conversion, the orange backrest spans X22–492 and the long seat spans X492–1092.
 Both Cushions groups use the wall-side rail datum X22.
 The cross-bench slats and frames share that datum; the frontmost slat still stops at vehicle X100.
 The long-bed extension is 22mm wider than before. The cabinet aisle face is consequently 16mm wallward from the former narrow-bed design

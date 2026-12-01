@@ -28,6 +28,18 @@ Visitors can move the camera, toggle visibility, adjust mannequins and operate s
 Links between CAD pieces and cutting drawings work. Purchases support reading, search and filters.
 Visitors can download cutting drawings and CSV lists.
 
+| Tab | What visitors can do |
+| --- | --- |
+| Fabric | View the cushion layout and cut sizes. |
+| AprilTags | Download the default A4 PDF with 100 mm tags, IDs 1–40. Print at actual size. |
+| Floor pattern | Adjust the chevron pattern and view the floor drawing. |
+| Inspiration | Filter photos by tag, enlarge a photo and open its source. |
+
+The export includes the gallery photos present in the local app. Use the local app to edit the gallery
+or generate custom AprilTag sheets. The tabs reuse the app’s keyboard controls. The PDF uses a download link.
+See the W3C guidance for [tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) and
+[links](https://www.w3.org/WAI/ARIA/apg/patterns/link/).
+
 Dimensions, materials and purchase records are read-only. Regeneration, cutting optimisation and exact CAD
 measurements require the local application.
 

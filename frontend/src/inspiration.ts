@@ -1,4 +1,5 @@
 import { request } from './api';
+import { assetUrl, isStaticSite } from './site-runtime';
 import { onTab } from './tabs';
 import './inspiration.css';
 
@@ -12,7 +13,8 @@ interface Photo {
   favourite?: boolean;
 }
 
-const photoUrl = (photo: Photo) => `/api/v1/inspiration/images/${photo.id}.webp`;
+const photoUrl = (photo: Photo) => isStaticSite ? assetUrl(`inspiration/${photo.id}.webp`)
+  : `/api/v1/inspiration/images/${photo.id}.webp`;
 
 function sourceLink(photo: Photo) {
   const link = document.createElement('a');
@@ -32,7 +34,7 @@ export function setupInspiration(panel: HTMLElement) {
     <p role="status" class="inspiration-status"></p>
     <div class="inspiration-grid"></div>
     <dialog aria-label="Enlarged interior photograph" class="inspiration-dialog">
-      <button type="button" class="inspiration-heart"></button>
+      ${isStaticSite ? '' : '<button type="button" class="inspiration-heart"></button>'}
       <button type="button" class="inspiration-close" aria-label="Close photograph" title="Close (Esc)" autofocus>×</button>
       <img class="inspiration-full" alt="">
       <div class="inspiration-controls">
@@ -48,7 +50,7 @@ export function setupInspiration(panel: HTMLElement) {
   const count = panel.querySelector<HTMLElement>('[data-count]')!;
   const dialog = panel.querySelector<HTMLDialogElement>('dialog')!;
   const full = dialog.querySelector<HTMLImageElement>('img')!;
-  const fullHeart = dialog.querySelector<HTMLButtonElement>('.inspiration-heart')!;
+  const fullHeart = dialog.querySelector<HTMLButtonElement>('.inspiration-heart');
   const saveError = dialog.querySelector<HTMLElement>('.inspiration-save-error')!;
   const caption = dialog.querySelector<HTMLElement>('.inspiration-caption')!;
   const steps = dialog.querySelectorAll<HTMLButtonElement>('[data-step]');
@@ -145,7 +147,7 @@ export function setupInspiration(panel: HTMLElement) {
   function showPhoto(next: number) {
     index = (next + photos.length) % photos.length;
     const photo = photos[index];
-    heartButton(photo, fullHeart);
+    if (fullHeart) heartButton(photo, fullHeart);
     saveError.textContent = '';
     full.src = photoUrl(photo);
     full.alt = photo.description || photo.title;
@@ -190,6 +192,15 @@ export function setupInspiration(panel: HTMLElement) {
     image.loading = 'lazy'; image.decoding = 'async'; image.src = photoUrl(photo);
     image.alt = photo.description || photo.title;
     open.append(image);
+    item.append(open);
+    if (!isStaticSite) item.append(heartButton(photo), removeButton(photo));
+    const title = document.createElement('h3');
+    title.textContent = photo.title;
+    item.append(title, photoTags(photo), sourceLink(photo));
+    return item;
+  }
+
+  function removeButton(photo: Photo) {
     const remove = document.createElement('button');
     remove.type = 'button'; remove.className = 'inspiration-remove';
     remove.title = `Remove ${photo.title} from the gallery`;
@@ -220,10 +231,7 @@ export function setupInspiration(panel: HTMLElement) {
         remove.disabled = false;
       }
     };
-    const title = document.createElement('h3');
-    title.textContent = photo.title;
-    item.append(open, heartButton(photo), remove, title, photoTags(photo), sourceLink(photo));
-    return item;
+    return remove;
   }
 
   onTab(async tab => {

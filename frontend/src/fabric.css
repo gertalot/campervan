@@ -1,0 +1,10 @@
+#fabric-panel { grid-area: 1 / 1 / -1 / -1; min-height: 0; min-width: 0; overflow: auto; padding: clamp(12px, 3vw, 42px); }
+.fabric-sheet > p a { color: #075368; }
+.fabric-sheet figure { margin-top: 22px; }
+.fabric-scroll { overflow-x: auto; }
+.fabric-sheet svg { min-width: 840px; }
+.fabric-sheet svg rect, .fabric-sheet svg path { stroke: #56616a; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.fabric-sheet svg text { fill: #26323a; font-size: 60px; dominant-baseline: central; }
+.fabric-sheet svg .fabric-group { font-weight: 650; }
+.fabric-sheet table { min-width: 600px; }
+.fabric-sheet tfoot { font-weight: 650; }

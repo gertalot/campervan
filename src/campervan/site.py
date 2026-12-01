@@ -10,6 +10,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
+from campervan.apriltags import AprilTagSettings, generate_pdf
+from campervan.inspiration import available_photos
 from campervan.jigs import TRACK_SAWS, track_saw_scene
 from campervan.materials import active_cuts, load_project, stock_appearance
 from campervan.model_cache import model_fingerprint, read_bundle
@@ -93,7 +95,12 @@ async def export_site() -> None:
     purchases = purchase_view(planning, project.materials, cuts, parameters=project.parameters, cutting=cutting)
     reference_directory = root / "data" / "scan-reference"
     reference = json.loads((reference_directory / "reference.json").read_text(encoding="utf-8"))
+    gallery_directory = project_path.parent / "inspiration"
+    photos = available_photos(gallery_directory)
+    tags = AprilTagSettings()
     snapshot = {
+        "inspiration": photos,
+        "apriltags": {**tags.model_dump(), **tags.layout()},
         "exported_at": datetime.now(UTC).isoformat(),
         "scans": [reference],
         "parameters": parameter_response(
@@ -126,6 +133,12 @@ async def export_site() -> None:
             cwd=frontend,
             check=True,
         )
+        (output / "apriltags-36h11.pdf").write_bytes(generate_pdf(tags))
+        gallery_output = output / "inspiration"
+        gallery_output.mkdir()
+        for photo in photos:
+            name = f"{photo['id']}.webp"
+            shutil.copyfile(gallery_directory / "images" / name, gallery_output / name)
         _write_json(output / "snapshot.json", snapshot)
         _write_json(output / "viewer-frames.json", frames)
         for slug, track in TRACK_SAWS.items():
