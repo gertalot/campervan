@@ -181,7 +181,7 @@ export function createController(api: Api, view: View, clock: Clock, storage: Pi
           .map(([name, value]) => [name, String(value)]));
         await preview(draft);
       }
-      if (cadActive && needsModel && viewerUrl) {
+      if (cadActive && needsModel && viewerUrl !== undefined) {
         if (!viewerConnected) {
           await view.setViewerUrl(viewerUrl);
           viewerConnected = true;
