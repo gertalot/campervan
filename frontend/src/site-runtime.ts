@@ -2,6 +2,12 @@
 /** Runtime inputs for an exported snapshot; the local app still uses its API. */
 export const isStaticSite = import.meta.env.MODE === 'static';
 
+/** Keep CAD view choices with the published snapshot that the visitor adjusted. */
+export function cadViewKey(name: string): string {
+  const snapshotId = import.meta.env.VITE_CAD_SNAPSHOT;
+  return isStaticSite && snapshotId ? `campervan.${snapshotId}.${name}` : `campervan.${name}`;
+}
+
 export function assetUrl(path: string): string {
   return new URL(path, new URL(import.meta.env.BASE_URL, document.baseURI)).href;
 }

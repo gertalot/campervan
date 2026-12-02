@@ -1,6 +1,7 @@
 """Export the saved project as a portable, read-only static site."""
 
 import json
+import os
 import shutil
 import subprocess
 from datetime import UTC, datetime
@@ -98,10 +99,11 @@ async def export_site() -> None:
     gallery_directory = project_path.parent / "inspiration"
     photos = available_photos(gallery_directory)
     tags = AprilTagSettings()
+    exported_at = datetime.now(UTC).isoformat()
     snapshot = {
         "inspiration": photos,
         "apriltags": {**tags.model_dump(), **tags.layout()},
-        "exported_at": datetime.now(UTC).isoformat(),
+        "exported_at": exported_at,
         "scans": [reference],
         "parameters": parameter_response(
             f"static-{fingerprint[:16]}",
@@ -131,6 +133,7 @@ async def export_site() -> None:
                 str(output),
             ],
             cwd=frontend,
+            env={**os.environ, "VITE_CAD_SNAPSHOT": exported_at},
             check=True,
         )
         (output / "apriltags-36h11.pdf").write_bytes(generate_pdf(tags))

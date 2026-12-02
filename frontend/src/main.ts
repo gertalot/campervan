@@ -18,7 +18,7 @@ import { setupFloorDrawing } from './floor-drawing';
 import { setupInspiration } from './inspiration';
 import { setupAprilTags } from './apriltags';
 import { setupCadScanReference } from './cad-scan-reference';
-import { isStaticSite, readSnapshotPart } from './site-runtime';
+import { cadViewKey, isStaticSite, readSnapshotPart } from './site-runtime';
 import './style.css';
 
 function element<T extends HTMLElement>(id: string): T {
@@ -62,10 +62,10 @@ setupFieldOfView(element('camera-controls'), viewer);
 let scanComparison: ReturnType<typeof setupCadScanReference> | undefined;
 let scanCentreline: number | undefined;
 const seeInside = element<HTMLInputElement>('see-inside');
-seeInside.checked = localStorage.getItem('campervan.see-inside') !== 'false';
+seeInside.checked = localStorage.getItem(cadViewKey('see-inside')) !== 'false';
 viewer.setSeeInside(seeInside.checked);
 seeInside.addEventListener('change', () => {
-  localStorage.setItem('campervan.see-inside', String(seeInside.checked));
+  localStorage.setItem(cadViewKey('see-inside'), String(seeInside.checked));
   viewer.setSeeInside(seeInside.checked);
 });
 const seatedMannequin = element<HTMLDetailsElement>('mannequin');
@@ -101,7 +101,7 @@ const floorSettings = { ...defaultFloorPattern };
 const cadFloorControls = [element('cad-floor-rotation'), element('cad-floor-stripeWidth'), element('cad-floor-angle')];
 function mountFloorControl(key: keyof FloorPatternSettings, title: string, min: number, max: number,
                           unit: string, spokenUnit: string, step = 1) {
-  const storageKey = `campervan.floor-pattern-${key}`;
+  const storageKey = cadViewKey(`floor-pattern-${key}`);
   const stored = localStorage.getItem(storageKey);
   const value = Number(stored);
   if (stored !== null && Number.isInteger(value * (1 / step)) && value >= min && value <= max) floorSettings[key] = value;
@@ -139,12 +139,12 @@ function applyFloorPattern() {
 }
 mountFloorControl('rotation', 'Floor pattern rotation', 0, 360, '°', 'degrees clockwise');
 mountFloorControl('angle', 'Chevron tip angle', 45, 135, '°', 'degrees', 0.5);
-if (localStorage.getItem('campervan.floor-pattern-stripeWidth') === null) {
+if (localStorage.getItem(cadViewKey('floor-pattern-stripeWidth')) === null) {
   // Older layouts stored the stripe spacing along the pattern axis.
-  const oldSpacing = Number(localStorage.getItem('campervan.floor-pattern-stripe'));
+  const oldSpacing = Number(localStorage.getItem(cadViewKey('floor-pattern-stripe')));
   if (Number.isInteger(oldSpacing) && oldSpacing >= 20 && oldSpacing <= 200) {
     const width = measuredStripeWidth(oldSpacing, floorSettings.angle);
-    localStorage.setItem('campervan.floor-pattern-stripeWidth', String(width));
+    localStorage.setItem(cadViewKey('floor-pattern-stripeWidth'), String(width));
   }
 }
 mountFloorControl('stripeWidth', 'Stripe width', 5, 200, ' mm', 'millimetres', 0.1);
@@ -164,16 +164,16 @@ const cabinetSideInputs = [...cabinetSideControl.querySelectorAll<HTMLInputEleme
 function setCabinetSide(side: string) {
   const right = side === 'right';
   for (const input of cabinetSideInputs) input.checked = input.value === (right ? 'right' : 'left');
-  localStorage.setItem('campervan.cabinet-side', right ? 'right' : 'left');
+  localStorage.setItem(cadViewKey('cabinet-side'), right ? 'right' : 'left');
   viewer.setMirrored(right);
   cutting.setMirrored(right);
 }
 for (const input of cabinetSideInputs) input.addEventListener('change', () => {
   if (input.checked) setCabinetSide(input.value);
 });
-setCabinetSide(localStorage.getItem('campervan.cabinet-side')
-  ?? (localStorage.getItem('campervan.mirror-layout') === 'false' ? 'left' : 'right'));
-localStorage.removeItem('campervan.mirror-layout');
+setCabinetSide(localStorage.getItem(cadViewKey('cabinet-side'))
+  ?? (localStorage.getItem(cadViewKey('mirror-layout')) === 'false' ? 'left' : 'right'));
+localStorage.removeItem(cadViewKey('mirror-layout'));
 if (!isStaticSite) void planning.read();
 setupSidebarResize(document.querySelectorAll<HTMLElement>('.sidebar-resizer'));
 setupSidebarToggle(element<HTMLButtonElement>('sidebar-toggle'));

@@ -1,4 +1,5 @@
 import type { Api, FieldMetadata, ModelStatus, ParameterResponse, Parameters } from './api';
+import { cadViewKey } from './site-runtime';
 import type { MannequinSettings } from './mannequin';
 
 export interface View {
@@ -30,7 +31,7 @@ export function createController(api: Api, view: View, clock: Clock, storage: Pi
   let current: ModelStatus | null = null;
   let inputError: string | null = null;
   let previewRevision = 0;
-  const positionKey = 'campervan.positions';
+  const positionKey = cadViewKey('positions');
   let positions: Parameters = JSON.parse(storage.getItem(positionKey) ?? '{}');
   delete positions.cross_bed_extension_percent;
   delete positions.drawer_extension_percent;

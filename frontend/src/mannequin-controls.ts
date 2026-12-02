@@ -2,7 +2,7 @@ import {
   lyingPose, secondLyingPose, seatedPose, restoreMannequinPose, type MannequinPose, type MannequinSettings,
 } from './mannequin';
 import { createVisibilityButton, updateVisibilityButton } from './visibility';
-import { isStaticSite } from './site-runtime';
+import { cadViewKey, isStaticSite } from './site-runtime';
 
 /** Live pose controls, independent of CAD regeneration. */
 function setupPoseControls(
@@ -149,7 +149,7 @@ export function setupMannequinControls(
 ) {
   let loaded = false, restoring = false;
   let publishedSource: string | null = null;
-  const snapshotKey = 'campervan.mannequin.snapshot';
+  const snapshotKey = cadViewKey('mannequin.snapshot');
   const summary = document.createElement('summary');
   summary.textContent = 'Mannequin';
   container.append(summary);

@@ -15,7 +15,7 @@ import { createViewerDrag, type DragSnapshot } from './viewer-drag';
 import { createViewerPaint } from './viewer-paint';
 import { createLayoutMirror } from './layout-mirror';
 import { Box3, type Matrix4, type Object3D } from 'three';
-import { assetUrl, isStaticSite } from './site-runtime';
+import { assetUrl, cadViewKey, isStaticSite } from './site-runtime';
 
 interface MotionController {
   snapshotPositions(): DragSnapshot;
@@ -57,7 +57,7 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
   let scanVehicleOpacity: number | null = null;
   let crossSections: Object3D | undefined;
   const viewport = createModelViewport(container, {
-    cameraKey: 'campervan.camera',
+    cameraKey: cadViewKey('camera'),
     defaultCamera: {
       position: [1891.8471674980858, 2253.8438162641723, 1789.753955467878],
       quaternion: [0.17007862714112143, 0.351970501548821, 0.8287448340216192, 0.40046476338342357],

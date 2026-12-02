@@ -1,3 +1,5 @@
+import { cadViewKey } from './site-runtime';
+
 export const categories: Record<string, string[]> = {
   vehicle: ['/Campervan/Vehicle references'],
   wheelArches: ['/Campervan/Vehicle references/Wheel arches'],
@@ -78,8 +80,8 @@ export function setupVisibility(
   mannequin: { eye: HTMLButtonElement; setBedVisible(enabled: boolean): void },
 ) {
   const groups = new Map<HTMLButtonElement, { paths: string[]; title: string }>();
-  const key = 'campervan.visibility.paths';
-  const bedKey = 'campervan.visibility.bedCouch';
+  const key = cadViewKey('visibility.paths');
+  const bedKey = cadViewKey('visibility.bedCouch');
   const bedRoots = [...categories.longBench, ...categories.crossBench];
   let bedVisible = localStorage.getItem(bedKey) !== 'false';
   let excludedRoots: string[] = [];
@@ -109,7 +111,7 @@ export function setupVisibility(
   if (localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(rules));
   if (!localStorage.getItem(key)) {
     for (const [name, paths] of Object.entries(categories)) {
-      const saved = localStorage.getItem(`campervan.visibility.${name}`);
+      const saved = localStorage.getItem(cadViewKey(`visibility.${name}`));
       const visible = saved === null ? name !== 'wheelArches' : saved !== 'false';
       for (const path of paths) rules[path] = visible;
     }

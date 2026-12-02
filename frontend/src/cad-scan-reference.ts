@@ -3,7 +3,7 @@ import { Matrix4, type Object3D } from 'three';
 import { createScanPanels, type ScanDisplay } from './scan-panels';
 import { disposeObject, layerUrl, loadObject } from './scan-assets';
 import { readScanResults, type ScanResult } from './scan-library-api';
-import { isStaticSite } from './site-runtime';
+import { cadViewKey, isStaticSite } from './site-runtime';
 import { setupCrossSections, type CrossSectionViewer } from './cad-cross-sections';
 
 interface ReferenceViewer extends CrossSectionViewer {
@@ -32,7 +32,7 @@ export function setupCadScanReference(container: HTMLElement, viewer: ReferenceV
   const vehicleOutput = find<HTMLOutputElement>('[data-vehicle-opacity-value]');
   const status = find<HTMLParagraphElement>('[data-status]');
   const sections = isStaticSite ? undefined : setupCrossSections(container, viewer);
-  const key = 'campervan.cad.scan-reference';
+  const key = cadViewKey('cad.scan-reference');
   const saved = JSON.parse(localStorage.getItem(key) ?? '{}');
   visible.checked = saved.visible ?? true;
   opacity.value = String(saved.opacity ?? 30);
