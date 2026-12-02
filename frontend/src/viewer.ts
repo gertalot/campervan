@@ -14,7 +14,7 @@ import { createMotionTransforms, type Motion } from './viewer-motion';
 import { createViewerDrag, type DragSnapshot } from './viewer-drag';
 import { createViewerPaint } from './viewer-paint';
 import { createLayoutMirror } from './layout-mirror';
-import { Box3, type Object3D } from 'three';
+import { Box3, type Matrix4, type Object3D } from 'three';
 import { assetUrl, isStaticSite } from './site-runtime';
 
 interface MotionController {
@@ -58,6 +58,12 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
   let crossSections: Object3D | undefined;
   const viewport = createModelViewport(container, {
     cameraKey: 'campervan.camera',
+    defaultCamera: {
+      position: [1891.8471674980858, 2253.8438162641723, 1789.753955467878],
+      quaternion: [0.17007862714112143, 0.351970501548821, 0.8287448340216192, 0.40046476338342357],
+      target: [479.8604928851999, 1133.9695436348475, 50.76322201879717],
+      zoom: 4.873521157405326, ortho: false, fov: 81,
+    },
     measurement: isStaticSite ? 'off' : 'server',
     resetPaths: ['/Campervan/Vehicle references/Floor outline', '/Campervan/Vehicle references/Roof'],
     created(instance) { viewer = instance; },
@@ -200,8 +206,9 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
     const seat = groups['/Campervan/Long bench/Cushions/Long seat/Foam/Core'];
     const back = groups['/Campervan/Long bench/Cushions/Wall backrest/Foam/Core'];
     const crossSeat = groups['/Campervan/Cross bench/Cushions/Cross seat/Foam/Core'];
+    const doorBack = groups['/Campervan/Cross bench/Cushions/Sliding door backrest/Foam/Core'];
     if (!seat || !back || !crossSeat) return;
-    seatCushion ??= createCushionFoam(seat, back, crossSeat, renderFoam,
+    seatCushion ??= createCushionFoam(seat, back, crossSeat, doorBack, renderFoam,
       operation => layoutMirror.inOriginalCoordinates(operation));
     if ((positions.bed_lid_open_percent ?? motions.bed_lid_open_percent?.position ?? 0) > 0) {
       seatCushion.deform(null, positions.bed_lid_open_percent ?? motions.bed_lid_open_percent?.position ?? 0);
@@ -312,6 +319,9 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
 
 
   return {
+    setCutGrain(frames: Map<string, Matrix4>) {
+      paint.setGrainFrames(new Map(Array.from(frames, ([path, frame]) => [cadPath(path), frame])));
+    },
     async connect(url: string) {
       void paint.load();
       const display = await viewport.connect((command, message) => {
@@ -373,9 +383,8 @@ export function createCadViewer(container: HTMLElement, onModel: () => void, onE
         if (!viewer?.ready) throw new Error('The exported model did not load. Run make site again.');
         return;
       }
-      const endpoint = new URL(url);
+      const endpoint = import.meta.env.DEV ? new URL('/viewer-socket', window.location.href) : new URL('/', url);
       endpoint.protocol = endpoint.protocol === 'https:' ? 'wss:' : 'ws:';
-      endpoint.pathname = '/';
       socket = new WebSocket(endpoint);
       socket.onmessage = event => {
         try { receive(JSON.parse(event.data)); }

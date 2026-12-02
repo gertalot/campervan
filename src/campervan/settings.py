@@ -11,7 +11,7 @@ class Settings:
     api_port: int = 8000
     viewer_host: str = "127.0.0.1"
     viewer_port: int = 3939
-    ui_host: str = "127.0.0.1"
+    ui_host: str = "0.0.0.0"
     ui_port: int = 5173
     development: bool = False
     rtabmap_bin_dir: str | None = None

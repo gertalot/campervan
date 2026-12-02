@@ -1,5 +1,5 @@
 /** The paint bucket owns its gestures and applies saved finishes to each new CAD scene. */
-import type { Intersection } from 'three';
+import type { Intersection, Matrix4 } from 'three';
 import type { ScanPaintPanel } from './scan-panels';
 import { request } from './api';
 import { ariaShortcut, isMac, shortcutLabel } from './keyboard-shortcuts';
@@ -29,6 +29,7 @@ interface PaintHost {
 export function createViewerPaint(container: HTMLElement, host: PaintHost) {
   let state: PaintState | undefined;
   let surface: ReturnType<typeof createPaintSurface> | undefined;
+  let grainFrames = new Map<string, Matrix4>();
   let paintPanels: ScanPaintPanel[] = [];
   let mode: 'paint' | 'sample' | null = null;
   let resumePaint = false, measuring = false;
@@ -227,8 +228,13 @@ export function createViewerPaint(container: HTMLElement, host: PaintHost) {
       surface?.setScanPaintPanels(panels);
       if (state) surface?.apply(state.assignments);
     },
+    setGrainFrames(frames: Map<string, Matrix4>) {
+      grainFrames = frames;
+      if (surface?.setGrainFrames(frames)) host.redraw();
+    },
     attach(groups: Record<string, unknown>, stockTextures: Record<string, string>, duvet: PaintFace) {
       surface = createPaintSurface(groups, paintTarget, host.redraw, stockTextures, duvet);
+      surface.setGrainFrames(grainFrames);
       surface.setScanPaintPanels(paintPanels);
       if (state) surface.apply(state.assignments);
       if (!isStaticSite) container.querySelector('.tcv_cad_toolbar')?.append(picker.element);

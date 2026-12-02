@@ -12,6 +12,7 @@ export type ModelViewer = PieceViewer & HumanViewer & {
 
 interface ViewportOptions {
   cameraKey: string;
+  defaultCamera?: CameraState;
   measurement: 'server' | 'mesh' | 'off';
   resetPaths?: string[];
   created?(viewer: ModelViewer): void;
@@ -28,7 +29,8 @@ export function createModelViewport(container: HTMLElement, options: ViewportOpt
   let viewer: ModelViewer | undefined;
   let rendering = false;
   let rootPath = '';
-  const camera = createViewerCamera(container, () => viewer, options.cameraKey, () => rendering || human.isActive());
+  const camera = createViewerCamera(container, () => viewer, options.cameraKey,
+    () => rendering || human.isActive(), options.defaultCamera);
   const human = createViewerHuman(container, () => viewer, () => {
     camera.cancelCameraAnimation(); options.cancelTools?.();
   }, camera.saveCamera, () => pieces.orbitTarget());
@@ -111,7 +113,7 @@ export function createModelViewport(container: HTMLElement, options: ViewportOpt
       let saved: CameraState | null = null;
       if (model) {
         camera.cancelCameraAnimation(); human.cancel();
-        saved = camera.cameraState() ?? JSON.parse(localStorage.getItem(options.cameraKey) ?? 'null');
+        saved = camera.cameraState() ?? camera.savedCamera();
       }
       if (message.config) {
         Object.assign(message.config, { tools: false, glass: false, control: 'orbit', up: 'Z' });

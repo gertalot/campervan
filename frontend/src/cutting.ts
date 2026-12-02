@@ -11,7 +11,8 @@ import './cutting.css';
 const methodNames: Record<Mode, string> = { straight: 'Straight saw cuts', nesting: 'Nested shapes' };
 const previousModelMessage = 'These pieces are from the previous CAD model. The updated model is still loading.';
 
-export function setupCutting(host: HTMLElement, showInCad: (path: string) => void, onGroups: (groups: Group[]) => void) {
+export function setupCutting(host: HTMLElement, showInCad: (path: string) => void,
+  onGroups: (groups: Group[]) => void, onLayout: (data: Data) => void) {
   let data: Data | null = null, filter = 'all', loading = false, statusKey = '', savingFailed = false;
   let cuttingRevision = -1;
   let pending = Promise.resolve();
@@ -102,8 +103,8 @@ export function setupCutting(host: HTMLElement, showInCad: (path: string) => voi
     const snapshot = structuredClone(body);
     pending = pending.then(async () => {
       const fresh = await request<Data>(path, 'PUT', snapshot);
-      data!.sources = fresh.sources; data!.current = fresh.current;
-      data!.jobs = fresh.jobs; data!.groups = fresh.groups; data!.state.results = fresh.state.results;
+      data!.groups = fresh.groups;
+      mergeProgress(fresh);
       savingFailed = false;
       if (filter !== 'all') renderFocus();
       else renderOverview();
@@ -165,6 +166,7 @@ export function setupCutting(host: HTMLElement, showInCad: (path: string) => voi
         await pending;
         data = await request<Data>('cutting');
         onGroups(data.groups);
+        onLayout(data);
         render(); host.scrollTop = scroll;
       }
       catch (error) { host.replaceChildren(feedback); message((error as Error).message); }
@@ -495,6 +497,7 @@ export function setupCutting(host: HTMLElement, showInCad: (path: string) => voi
     if (!data) return;
     data.jobs = fresh.jobs; data.sources = fresh.sources; data.current = fresh.current;
     data.state.results = fresh.state.results;
+    onLayout(data);
   }
   async function stop(g: Group) {
     starting.delete(resultKey(g));
@@ -510,6 +513,7 @@ export function setupCutting(host: HTMLElement, showInCad: (path: string) => voi
       if (data && !data.current && fresh.current) {
         data = fresh;
         onGroups(data.groups);
+        onLayout(data);
         render();
         return;
       }
@@ -568,7 +572,7 @@ export function setupCutting(host: HTMLElement, showInCad: (path: string) => voi
       const layoutsChanged = cuttingRevision !== status.cutting_revision;
       cuttingRevision = status.cutting_revision;
       if (key === statusKey) {
-        if (data && !host.hidden && (layoutsChanged || Object.values(data.jobs).some(job => job.state === 'running'))) {
+        if (data && (layoutsChanged || (!host.hidden && Object.values(data.jobs).some(job => job.state === 'running')))) {
           void refreshProgress();
         }
         return;

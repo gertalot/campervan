@@ -12,7 +12,7 @@ from typing import Any
 
 from campervan.apriltags import AprilTagSettings, generate_pdf
 from campervan.inspiration import available_photos
-from campervan.jigs import TRACK_SAWS, track_saw_scene
+from campervan.jigs import JIG_SLUGS, jig_scene
 from campervan.materials import active_cuts, load_project, stock_appearance
 from campervan.model_cache import model_fingerprint, read_bundle
 from campervan.paths import MODEL_CACHE_PATH, PROJECT_PATH
@@ -141,8 +141,8 @@ async def export_site() -> None:
             shutil.copyfile(gallery_directory / "images" / name, gallery_output / name)
         _write_json(output / "snapshot.json", snapshot)
         _write_json(output / "viewer-frames.json", frames)
-        for slug, track in TRACK_SAWS.items():
-            (output / f"{slug}.json").write_bytes(track_saw_scene(track))
+        for slug in JIG_SLUGS:
+            (output / f"{slug}.json").write_bytes(jig_scene(slug))
         reference_output = output / "scan-reference"
         reference_output.mkdir()
         shutil.copyfile(reference_directory / "mesh.ply", reference_output / "mesh.ply")

@@ -10,11 +10,11 @@ class TrackSpec:
     title: str
     board_lengths: tuple[float, ...]
     t_square: bool
-    lower_bar_lengths: tuple[int, ...]
+    bar_lengths: tuple[int, ...]
 
     @property
     def length(self) -> int:
-        return sum(self.lower_bar_lengths)
+        return sum(self.bar_lengths)
 
     def __post_init__(self) -> None:
         if sum(self.board_lengths) != self.length:
@@ -24,7 +24,7 @@ class TrackSpec:
 @dataclass(frozen=True)
 class ParallelGuideSpec:
     title: str = "Parallel Guide"
-    cross_rail_length: float = 827.0
+    cross_rail_length: float = 840.75
 
 
 JigSpec = TrackSpec | ParallelGuideSpec
@@ -37,12 +37,25 @@ TRACK_SAWS: dict[str, JigSpec] = {
 }
 
 
+JIG_SLUGS = (*TRACK_SAWS, "bench")
+
+
 @cache
-def track_saw_scene(track: JigSpec) -> bytes:
-    """Return the saw display frames for both the local page and the static export."""
-    from campervan.jigs.track_sled import build_track_assembly, sled_motions
+def jig_scene(slug: str) -> bytes:
+    """Return the jig display frames for both the local page and the static export."""
     from campervan.viewer import build_viewer_frames
 
-    frames = build_viewer_frames(build_track_assembly(track))
-    frames.append(("D", json.dumps({"type": "campervan_motion", "motions": sled_motions(track)})))
+    if slug == "bench":
+        from campervan.jigs.bench import bench_motions, build_bench
+
+        model = build_bench()
+        motion = {"type": "campervan_motion", "motions": bench_motions()}
+    else:
+        from campervan.jigs.track_sled import TRACK_WIDTH, build_track_assembly, sled_motions
+
+        track = TRACK_SAWS[slug]
+        model = build_track_assembly(track)
+        motion = {"type": "campervan_motion", "motions": sled_motions(track), "trackWidth": TRACK_WIDTH}
+    frames = build_viewer_frames(model)
+    frames.append(("D", json.dumps(motion)))
     return ("[" + ",".join(payload for kind, payload in frames if kind != "B") + "]").encode()

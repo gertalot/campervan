@@ -8,3 +8,6 @@
 .fabric-sheet svg .fabric-group { font-weight: 650; }
 .fabric-sheet table { min-width: 600px; }
 .fabric-sheet tfoot { font-weight: 650; }
+.fabric-sheet svg .fabric-margin { fill: #d1d3d5; stroke: none; }
+.fabric-sheet svg .fabric-wash-cut path { stroke: #9e2543; stroke-width: 2; stroke-dasharray: 6 3; }
+.fabric-sheet svg .fabric-wash-cut text { fill: #82213a; font-weight: 650; }

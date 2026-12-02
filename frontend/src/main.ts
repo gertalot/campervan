@@ -2,17 +2,18 @@ import { mountPositionSlider } from './position-slider';
 import * as api from './api';
 import { createController } from './controller';
 import { setupFieldOfView } from './viewer-camera';
-import { setupSidebarResize } from './sidebar';
+import { setupSidebarResize, setupSidebarToggle } from './sidebar';
 import { setupVisibility, createVisibilityButton, updateVisibilityButton } from './visibility';
 import { createCadViewer } from './viewer';
 import { setupMannequinControls } from './mannequin-controls';
 import { setupMaterials } from './materials';
 import { PlanningClient } from './planning-api';
-import { setupTrackSawPages } from './track-saw';
+import { setupJigPages } from './jig-page';
 import { setupTabs, showTab, onTab } from './tabs';
 import { setupCutting } from './cutting';
+import { cabinetGrainFrames } from './cut-grain';
 import { setupFabric } from './fabric';
-import { defaultFloorPattern, type FloorPatternSettings } from './floor-pattern';
+import { defaultFloorPattern, measuredStripeWidth, type FloorPatternSettings } from './floor-pattern';
 import { setupFloorDrawing } from './floor-drawing';
 import { setupInspiration } from './inspiration';
 import { setupAprilTags } from './apriltags';
@@ -85,7 +86,7 @@ const mannequinControls = setupMannequinControls(
 const visibility = setupVisibility(element('visibility'), viewer, mannequinControls);
 let dirty = false;
 const planning = new PlanningClient();
-const jigPages = setupTrackSawPages(document.querySelector<HTMLTemplateElement>('#track-saw-page')!);
+const jigPages = setupJigPages(document.querySelector<HTMLTemplateElement>('#jig-page')!);
 setupTabs();
 setupFabric(element('fabric-panel'));
 setupInspiration(element('inspiration-panel'));
@@ -97,13 +98,13 @@ if (!isStaticSite) {
 const materials = setupMaterials(planning);
 const floorDrawing = setupFloorDrawing(element('floor-pattern-panel'));
 const floorSettings = { ...defaultFloorPattern };
-const cadFloorControls = [element('cad-floor-rotation'), element('cad-floor-stripe'), element('cad-floor-angle')];
+const cadFloorControls = [element('cad-floor-rotation'), element('cad-floor-stripeWidth'), element('cad-floor-angle')];
 function mountFloorControl(key: keyof FloorPatternSettings, title: string, min: number, max: number,
                           unit: string, spokenUnit: string, step = 1) {
   const storageKey = `campervan.floor-pattern-${key}`;
   const stored = localStorage.getItem(storageKey);
   const value = Number(stored);
-  if (stored !== null && Number.isInteger((value - min) / step) && value >= min && value <= max) floorSettings[key] = value;
+  if (stored !== null && Number.isInteger(value * (1 / step)) && value >= min && value <= max) floorSettings[key] = value;
   const controls = ['cad', 'drawing'].map(prefix => {
     const row = element(`${prefix}-floor-${key}`);
     const label = document.createElement('label');
@@ -137,8 +138,16 @@ function applyFloorPattern() {
   floorDrawing.setPattern(floorSettings);
 }
 mountFloorControl('rotation', 'Floor pattern rotation', 0, 360, '°', 'degrees clockwise');
-mountFloorControl('stripe', 'Stripe width', 20, 200, ' mm', 'millimetres');
 mountFloorControl('angle', 'Chevron tip angle', 45, 135, '°', 'degrees', 0.5);
+if (localStorage.getItem('campervan.floor-pattern-stripeWidth') === null) {
+  // Older layouts stored the stripe spacing along the pattern axis.
+  const oldSpacing = Number(localStorage.getItem('campervan.floor-pattern-stripe'));
+  if (Number.isInteger(oldSpacing) && oldSpacing >= 20 && oldSpacing <= 200) {
+    const width = measuredStripeWidth(oldSpacing, floorSettings.angle);
+    localStorage.setItem('campervan.floor-pattern-stripeWidth', String(width));
+  }
+}
+mountFloorControl('stripeWidth', 'Stripe width', 5, 200, ' mm', 'millimetres', 0.1);
 applyFloorPattern();
 const cutting = setupCutting(element('cuts-panel'), path => {
   showTab('cad');
@@ -148,7 +157,7 @@ const cutting = setupCutting(element('cuts-panel'), path => {
   if (!viewer.focusPiece(path)) {
     error.textContent = 'This piece is not in the displayed CAD model yet.'; error.hidden = false;
   }
-}, floorDrawing.setGroups);
+}, floorDrawing.setGroups, data => viewer.setCutGrain(cabinetGrainFrames(data)));
 viewer.setPieceLink({ has: cutting.hasPart, show: path => { void cutting.showPart(path); } });
 const cabinetSideControl = element('cabinet-side-control');
 const cabinetSideInputs = [...cabinetSideControl.querySelectorAll<HTMLInputElement>('input[name="cabinet-side"]')];
@@ -167,6 +176,7 @@ setCabinetSide(localStorage.getItem('campervan.cabinet-side')
 localStorage.removeItem('campervan.mirror-layout');
 if (!isStaticSite) void planning.read();
 setupSidebarResize(document.querySelectorAll<HTMLElement>('.sidebar-resizer'));
+setupSidebarToggle(element<HTMLButtonElement>('sidebar-toggle'));
 
 const controller = createController(api, {
   setMannequins: settings => mannequinControls.restore(settings),

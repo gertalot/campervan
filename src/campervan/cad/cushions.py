@@ -1,4 +1,4 @@
-"""Three foam blocks: fixed cross seat and convertible long-bench seat/backrest."""
+"""Long-bench and cross-bench seats and backrests."""
 
 from dataclasses import dataclass
 from math import cos, pi, radians, sin
@@ -101,6 +101,8 @@ def cushion_layout(p: Parameters, bench: str) -> tuple[Cushion, ...]:
         )
     if bench == "Cross bench":
         center = (p.bed_width_mm / 2, (length + end) / 2, flat_z)
+        door_height = 330.0
+        door_center = (foam / 2, center[1], height + foam + door_height / 2)
         return (
             Cushion(
                 "Cross seat",
@@ -109,6 +111,15 @@ def cushion_layout(p: Parameters, bench: str) -> tuple[Cushion, ...]:
                 center,
                 flat,
                 (0.26, 0.57, 0.70),
+                position_parameter=None,
+            ),
+            Cushion(
+                "Sliding door backrest",
+                (foam, cross_length, door_height),
+                door_center,
+                door_center,
+                flat,
+                (0.64, 0.43, 0.66),
                 position_parameter=None,
             ),
         )

@@ -18,7 +18,7 @@ from campervan.cross_sections import register_cross_sections
 from campervan.cutting import stock_groups
 from campervan.cutting_models import CuttingSettings, LayoutRequest, StockUpdate
 from campervan.inspiration import register_inspiration
-from campervan.jigs import TRACK_SAWS, track_saw_scene
+from campervan.jigs import JIG_SLUGS, jig_scene
 from campervan.mannequins import MannequinSettings
 from campervan.materials import ROLES, MaterialUpdate, resolve
 from campervan.paint import PaintChange, PaintSwatch, PaintView
@@ -138,10 +138,10 @@ def build_app(
     app.mount("/viewer-assets", StaticFiles(directory=assets), name="viewer-assets")
 
     @app.get("/api/v1/jigs/{jig}")
-    def track_saw(jig: str) -> Response:
-        if jig not in TRACK_SAWS:
+    def get_jig(jig: str) -> Response:
+        if jig not in JIG_SLUGS:
             raise HTTPException(status_code=404, detail="Unknown jig")
-        return Response(track_saw_scene(TRACK_SAWS[jig]), media_type="application/json")
+        return Response(jig_scene(jig), media_type="application/json")
 
     @app.get("/api/v1/scans")
     def scans() -> list[dict[str, Any]]:
@@ -358,6 +358,7 @@ def create_app() -> FastAPI:
         @app.get("/plan", include_in_schema=False)
         @app.get("/cuts", include_in_schema=False)
         @app.get("/fabric", include_in_schema=False)
+        @app.get("/jigs/bench", include_in_schema=False)
         @app.get("/jigs/track-saw", include_in_schema=False)
         @app.get("/jigs/t-square-track", include_in_schema=False)
         @app.get("/jigs/parallel-guide", include_in_schema=False)

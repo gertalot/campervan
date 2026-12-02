@@ -11,7 +11,7 @@ interface AssemblyNode { id: string; name: string; parts?: AssemblyNode[] }
 
 interface JigMotion extends Motion { depthRange?: [number, number] }
 
-export function setupTrackSawPages(template: HTMLTemplateElement) {
+export function setupJigPages(template: HTMLTemplateElement) {
   const pages = jigs.map(jig => {
     const panel = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
     panel.id = `${jig.slug}-panel`;
@@ -23,15 +23,18 @@ export function setupTrackSawPages(template: HTMLTemplateElement) {
     sidebar.id = `${jig.prefix}-sidebar`;
     panel.querySelector('.sidebar-resizer')!.setAttribute('aria-controls', sidebar.id);
     panel.querySelector('.camera-controls')!.id = `${jig.prefix}-camera-controls`;
-    if (jig.slug !== 'track-saw') panel.querySelector('.track-length')!.remove();
-    if (jig.slug === 'parallel-guide') panel.querySelector('[data-laminate-width]')!.textContent = '166.25 mm to the cut line';
+    const family = jig.slug === 'bench' ? 'bench' : 'saw';
+    for (const block of panel.querySelectorAll<HTMLElement>('[data-jig]')) {
+      if (block.dataset.jig !== family) block.remove();
+    }
+    if (jig.slug !== 'track-saw') panel.querySelector('.track-length')?.remove();
     template.before(panel);
-    return setupTrackSaw(panel, jig);
+    return setupJig(panel, jig);
   });
   return { setSession(id: string) { for (const page of pages) page.setSession(id); } };
 }
 
-function setupTrackSaw(panel: HTMLElement, jig: Jig) {
+function setupJig(panel: HTMLElement, jig: Jig) {
   const container = panel.querySelector<HTMLElement>('.model-viewport')!;
   container.id = `${jig.prefix}-viewer`;
   const status = panel.querySelector<HTMLElement>('[role="status"]')!;
@@ -67,7 +70,8 @@ function setupTrackSaw(panel: HTMLElement, jig: Jig) {
       input.min = min.toFixed(1);
       input.max = max.toFixed(1);
       input.value = (min + pose[name] / 100 * (max - min)).toFixed(1);
-      output.value = input.ariaValueText = input.valueAsNumber.toFixed(motion.depthRange || name === 'rip_width' ? 1 : 0) + ' mm';
+      const unit = !motion.depthRange && motion.tracks[0].kind === 'rotation' ? '°' : ' mm';
+      output.value = input.ariaValueText = input.valueAsNumber.toFixed(motion.depthRange || name === 'rip_width' ? 1 : 0) + unit;
     }
     viewport.viewer?.idPicker?.setDirty();
     viewport.viewer?.update(true, true);
@@ -90,8 +94,8 @@ function setupTrackSaw(panel: HTMLElement, jig: Jig) {
   function mountMotions(next: Record<string, JigMotion>) {
     const slideMm = controls.get('slide')?.input.valueAsNumber;
     motions = next;
-    const shoeHeight = -motions.plunge.depthRange![0];
-    panel.querySelector('[data-shoe-height]')!.textContent = String(shoeHeight);
+    const shoeHeight = panel.querySelector('[data-shoe-height]');
+    if (shoeHeight) shoeHeight.textContent = String(-motions.plunge.depthRange![0]);
     transforms.capture(viewport.viewer, motions);
     const host = panel.querySelector('.jig-motions')!;
     host.replaceChildren();
@@ -116,7 +120,8 @@ function setupTrackSaw(panel: HTMLElement, jig: Jig) {
       pose[name] ??= motion.position;
     }
     const slide = motions.slide;
-    panel.querySelector<HTMLElement>('[data-slide-hint]')!.hidden = !slide;
+    const slideHint = panel.querySelector<HTMLElement>('[data-slide-hint]');
+    if (slideHint) slideHint.hidden = !slide;
     if (slide && slideMm !== undefined) pose.slide = Math.min(100, slideMm / slide.tracks[0].travel! * 100);
     move(pose);
     drag.attach();
@@ -178,18 +183,23 @@ function setupTrackSaw(panel: HTMLElement, jig: Jig) {
     if (slug === loaded && session === loadedSession) { status.textContent = ''; return; }
     request = new AbortController();
     const { signal } = request;
-    status.textContent = 'Loading the saw model…';
+    status.textContent = `Loading ${jig.title}…`;
     try {
       const source = isStaticSite ? `${slug}.json` : `api/v1/jigs/${slug}`;
       const response = await fetch(assetUrl(source), { signal });
-      if (!response.ok) throw new Error(`Could not load the saw model (HTTP ${response.status}).`);
+      if (!response.ok) throw new Error(`Could not load ${jig.title} (HTTP ${response.status}).`);
       const frames = await response.json();
       if (signal.aborted) return;
       connection ??= viewport.connect().catch(error => { connection = undefined; throw error; });
       const display = await connection;
       if (signal.aborted) return;
       for (const frame of frames) {
-        if (frame.type === 'campervan_motion') { mountMotions(frame.motions); continue; }
+        if (frame.type === 'campervan_motion') {
+          const width = panel.querySelector('[data-laminate-width]');
+          if (width) width.textContent = `${frame.trackWidth} mm`;
+          mountMotions(frame.motions);
+          continue;
+        }
         display(frame);
         if (frame.type === 'data') {
           rows.clear();

@@ -35,8 +35,8 @@ export function setupCadScanReference(container: HTMLElement, viewer: ReferenceV
   const key = 'campervan.cad.scan-reference';
   const saved = JSON.parse(localStorage.getItem(key) ?? '{}');
   visible.checked = saved.visible ?? true;
-  opacity.value = String(saved.opacity ?? (isStaticSite ? 100 : 45));
-  vehicleOpacity.value = String(saved.vehicleOpacity ?? (isStaticSite ? 0 : 35));
+  opacity.value = String(saved.opacity ?? 30);
+  vehicleOpacity.value = String(saved.vehicleOpacity ?? 0);
   let scans: ScanResult[] = [], root: Object3D | undefined, generation = 0;
   let scanDisplay: ReturnType<typeof createScanPanels> | undefined;
   const selected = () => scans.find(scan => scan.key === select.value);

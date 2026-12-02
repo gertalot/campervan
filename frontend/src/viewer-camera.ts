@@ -39,11 +39,15 @@ export interface CameraViewer {
 
 /** Shared camera persistence and view cube for CAD and scan surfaces. */
 export function createViewerCamera(container: HTMLElement, current: () => CameraViewer | undefined,
-  cameraKey: string, isRendering: () => boolean = () => false) {
+  cameraKey: string, isRendering: () => boolean = () => false, defaultCamera?: CameraState) {
   let cameraAnimation: number | null = null;
   let cube: ReturnType<typeof createViewCube> | undefined;
-  const savedFov = JSON.parse(localStorage.getItem(cameraKey) ?? 'null')?.fov;
-  let fieldOfView: number = Number.isFinite(savedFov) ? Math.max(20, Math.min(100, savedFov)) : 80;
+  function savedCamera(): CameraState | null {
+    return JSON.parse(localStorage.getItem(cameraKey) ?? 'null') ?? defaultCamera ?? null;
+  }
+  const savedFov = savedCamera()?.fov;
+  let fieldOfView = savedFov !== undefined && Number.isFinite(savedFov)
+    ? Math.max(20, Math.min(100, savedFov)) : defaultCamera?.fov ?? 80;
   function cancelCameraAnimation() {
     if (cameraAnimation !== null) cancelAnimationFrame(cameraAnimation);
     cameraAnimation = null;
@@ -132,7 +136,7 @@ export function createViewerCamera(container: HTMLElement, current: () => Camera
   }
 
   return {
-    cameraState, saveCamera, cancelCameraAnimation, applyFieldOfView, setFieldOfView,
+    cameraState, savedCamera, saveCamera, cancelCameraAnimation, applyFieldOfView, setFieldOfView,
     getFieldOfView: () => fieldOfView,
     attachCube() {
       cube ??= createViewCube(container, setDirection, orbitCube);
@@ -157,7 +161,7 @@ export function setupFieldOfView(fieldset: HTMLElement, camera: {
   input.value = String(camera.getFieldOfView());
   label.htmlFor = input.id; value.htmlFor = input.id; value.id = `${input.id}-value`;
   label.append('Field of view ', value);
-  hint.id = `${input.id}-hint`; hint.textContent = 'Perspective only · default 80°.';
+  hint.id = `${input.id}-hint`; hint.textContent = 'Perspective only.';
   input.setAttribute('aria-describedby', hint.id);
   function show() {
     value.value = `${input.value}°`;

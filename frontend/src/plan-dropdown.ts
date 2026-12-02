@@ -8,6 +8,7 @@ type DropdownRequest = {
   label: string; items: PlanMenuItem[]; trigger?: HTMLElement; x?: number; y?: number;
   initial?: 'first' | 'last'; className?: string; onClose?: () => void; returnFocus?: () => void;
 };
+let nextMenuId = 0;
 
 /** The File menu and editor menus share the same popup, focus and dismissal behaviour. */
 export function createPlanDropdown() {
@@ -37,7 +38,7 @@ export function createPlanDropdown() {
     if (active?.trigger === request.trigger && request.trigger) { close(true); return; }
     close(); active = request;
     popup = el('div'); popup.className = 'plan-context-menu' + (request.className ? ' ' + request.className : '');
-    popup.id = 'plan-menu-' + crypto.randomUUID(); popup.setAttribute('role', 'menu');
+    popup.id = 'plan-menu-' + ++nextMenuId; popup.setAttribute('role', 'menu');
     popup.setAttribute('aria-label', request.label);
     const buttons: HTMLButtonElement[] = [];
     let group: string | undefined; let typeahead = ''; let typedAt = 0;

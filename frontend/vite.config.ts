@@ -18,12 +18,13 @@ export default defineConfig(({ mode }) => ({
   },
   optimizeDeps: { exclude: ['three'] },
   server: {
-    host: process.env.CAMPERVAN_UI_HOST ?? '127.0.0.1',
+    host: process.env.CAMPERVAN_UI_HOST ?? '0.0.0.0',
     port: Number(process.env.CAMPERVAN_UI_PORT ?? '5173'),
     strictPort: true,
     proxy: {
       '/api': { target: process.env.CAMPERVAN_API_TARGET ?? 'http://127.0.0.1:8000' },
       '/viewer-assets': { target: process.env.CAMPERVAN_API_TARGET ?? 'http://127.0.0.1:8000' },
+      '/viewer-socket': { target: process.env.CAMPERVAN_VIEWER_TARGET ?? 'ws://127.0.0.1:3939', ws: true },
     },
   },
   build: {

@@ -1,5 +1,5 @@
 import { chevronAspect, defaultFloorPattern, floorPattern as pattern, floorPatternTile, floorPatternTransform,
-  floorPieces, floorRoot, type FloorPatternSettings } from './floor-pattern';
+  floorPieces, floorRoot, stripeAxisSpacing, type FloorPatternSettings } from './floor-pattern';
 import type { Group, Part, Point } from './cutting-types';
 import './floor-drawing.css';
 
@@ -15,11 +15,13 @@ function dimension(x1: number, y1: number, x2: number, y2: number, label: string
     <text x="${length / 2}" y="${shift}">${label}</text></g>`;
 }
 
-function repeatDrawing({ stripe, angle }: FloorPatternSettings) {
+function repeatDrawing(settings: FloorPatternSettings) {
+  const { angle } = settings;
   const aspect = chevronAspect(angle);
   const pitch = pattern.width * aspect, run = pitch / 2;
   const legDegrees = (180 - angle) / 2, leg = legDegrees * Math.PI / 180;
-  const size = (value: number) => String(mm(value * stripe / band));
+  const scale = stripeAxisSpacing(settings) / band;
+  const size = (value: number) => String(mm(value * scale));
   const span = rise + band;
   const angleRadius = 0.22 * Math.min(run, rise);
   const arcX = angleRadius * Math.cos(leg), arcY = angleRadius * Math.sin(leg);
@@ -75,11 +77,12 @@ function line(x: number, y: number, endX: number, endY: number) {
 
 function markingGuides(matrix: DOMMatrix, width: number, length: number) {
   const cx = width / 2, cy = length / 2;
-  // Select a brown peak near the centre. Its two boundaries are one artwork unit apart.
+  // At each peak the brown band starts at the row boundary. The cream band starts one stripe later.
   const centre = matrix.inverse().transformPoint({ x: cx, y: cy });
   const halfRepeat = pattern.width / (2 * band), row = rise / band;
   const peakX = (2 * Math.round((centre.x / halfRepeat - 1) / 2) + 1) * halfRepeat;
-  const peakY = row * Math.round((centre.y - 0.5) / row);
+  const creamStart = 1;
+  const peakY = creamStart + row * Math.round((centre.y - creamStart - 0.5) / row);
   const peak = matrix.transformPoint({ x: peakX, y: peakY });
   const other = matrix.transformPoint({ x: peakX, y: peakY + 1 });
   let datums = '', ticks = '', extensions = '', tape = '', crossings = '', rows = '';
@@ -131,7 +134,7 @@ export function setupFloorDrawing(panel: HTMLElement) {
   panel.innerHTML = `<article class="floor-sheet">
     <h2>Floor pattern</h2>
     <div class="floor-figures">
-      <figure><h3>Cut floor</h3><div id="drawing-floor-rotation"></div><div id="drawing-floor-stripe"></div>
+      <figure><h3>Cut floor</h3><div id="drawing-floor-rotation"></div><div id="drawing-floor-stripeWidth"></div>
         <div id="drawing-floor-angle"></div>
         <div data-floor-plan><p>Loading floor outlines…</p></div>
         <figcaption data-guide-spacing></figcaption></figure>
@@ -139,14 +142,14 @@ export function setupFloorDrawing(panel: HTMLElement) {
         <figcaption data-stripe-size></figcaption></figure>
         <section data-marking hidden><h3>Place the masking tape</h3>
           <p>Draw each guide 500 mm from the floor centre. The guides in each pair are 1,000 mm apart.</p>
-          <p>Use the table to mark the two edges of the brown stripe. The circles show these marks.</p>
+          <p>Use the table to mark both edges of the cream band. The circles show these marks.</p>
           <table><caption>Distance along each guide (mm)</caption>
             <thead><tr><th scope="col">Guide</th><th scope="col">Edge 1</th><th scope="col">Edge 2</th></tr></thead>
             <tbody></tbody></table>
           <p>On the left and right guides, measure from the rear guide towards the cab.
             On the rear and cab guides, measure from the left guide towards the right. For a negative value, measure back.</p>
           <p>Join matching edge numbers on each pair of guides. The thin magenta lines extend the tape edges.
-            Follow the thick magenta lines to each turn. Place tape on the cream side.</p></section>
+            The thick magenta lines mark the edges of the cream band. Place the masking tape between them.</p></section>
         <p class="floor-colours"><span style="--paint:${cream}">Warm cream · ${cream}</span>
           <span style="--paint:${brown}">Dark brown · ${brown}</span></p>
       </div>
@@ -160,7 +163,7 @@ export function setupFloorDrawing(panel: HTMLElement) {
     settings = value;
     panel.querySelector('[data-repeat]')!.innerHTML = repeatDrawing(settings);
     panel.querySelector('[data-stripe-size]')!.textContent =
-      `Each stripe measures ${settings.stripe} mm along the pattern axis and ${mm(settings.stripe * Math.sin(settings.angle * Math.PI / 360))} mm square across its edges.`;
+      `Each stripe measures ${settings.stripeWidth} mm perpendicular to its edges and ${mm(stripeAxisSpacing(settings))} mm along the pattern axis.`;
     const tile = plan.querySelector('#floor-tile');
     if (!tile) return;
     const matrix = floorPatternTransform(settings, width, length);
@@ -171,7 +174,7 @@ export function setupFloorDrawing(panel: HTMLElement) {
     const along = mm(guides.pitches.longitudinal), across = mm(guides.pitches.transverse);
     spacingNote.innerHTML = (along === across ? `Mark every <strong>${along} mm</strong> on all four guides.`
       : `Fore–aft guides: mark every <strong>${along} mm</strong>. Transverse guides: mark every <strong>${across} mm</strong>.`)
-      + ' Two intervals reach the same edge of the next brown stripe.';
+      + ' Two intervals reach the same edge of the next cream band.';
   }
   function setGroups(groups: Group[]) {
     const parts = groups.flatMap(group => group.parts);

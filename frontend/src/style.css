@@ -699,6 +699,24 @@ aside input[readonly] { color: #aab3c0; border-style: dashed; cursor: pointer; }
 .scan-controls [data-refresh-status]:empty { display: none; }
 
 .project-tabs { display: flex; gap: 2px; }
+#sidebar-toggle { display: none; }
+@media (max-width: 800px) {
+  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 52px minmax(0, 1fr); }
+  body > header { min-width: 0; gap: 8px; padding-inline: 6px; }
+  body > header h1 { flex: none; }
+  body > header nav { min-width: 0; flex: 1; overflow-x: auto; margin: 0; white-space: nowrap; }
+  body > header :is(#status, .snapshot-label) { max-width: 20vw; overflow: hidden; margin: 0; padding: 0; }
+  #sidebar-toggle:not([hidden]) { display: grid; place-items: center; flex: none; width: 44px; height: 44px;
+    padding: 0; border: 1px solid #647080; border-radius: 50%; color: #eef3fa; background: #2c3037; }
+  #sidebar-toggle[aria-expanded="true"] { background: #30465f; border-color: #8bb7e8; }
+  #sidebar-toggle:focus-visible { outline: 2px solid #8bb7e8; }
+  .cad-workspace:not([hidden]) { position: relative; grid-template-columns: minmax(0, 1fr); }
+  .cad-workspace > :is(aside, .sidebar-resizer) { display: none; }
+  .cad-workspace > aside.sidebar-open { display: flex; position: absolute; inset: 0 auto 0 0; z-index: 10;
+    width: min(320px, 100%); overflow-x: hidden; background: #1b1d21; box-shadow: 4px 0 16px #0005; }
+  .cad-workspace > aside fieldset { min-inline-size: 0; }
+  .cad-workspace > aside input[type="range"] { touch-action: pan-y pinch-zoom; }
+}
 header button.active-view { color: #eef3fa; border-bottom-color: #8bb7e8; }
 .jig-dimensions summary { cursor: pointer; }
 .jig-dimensions dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }

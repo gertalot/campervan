@@ -1,5 +1,5 @@
 import {
-  MirroredRepeatWrapping, RepeatWrapping, SRGBColorSpace, TextureLoader, type BufferGeometry, Color, Mesh, type Intersection,
+  Matrix4, MirroredRepeatWrapping, RepeatWrapping, SRGBColorSpace, TextureLoader, type BufferGeometry, Color, Mesh, type Intersection,
   type MeshBasicMaterial, type MeshStandardMaterial, type Object3D, type Texture,
 } from 'three';
 import type { ScanPaintPanel } from './scan-panels';
@@ -28,23 +28,25 @@ function grainAxes(geometry: BufferGeometry) {
   return y > x ? 'yxz' : 'xyz';
 }
 
-function projectedMap(material: FaceMaterial, nativeCompile: FaceMaterial['onBeforeCompile'], axes: string):
+function projectedMap(material: FaceMaterial, nativeCompile: FaceMaterial['onBeforeCompile'], axes: string,
+  frame: Matrix4, verticalGrain: boolean):
   FaceMaterial['onBeforeCompile'] {
   return (shader, renderer) => {
     nativeCompile.call(material, shader, renderer);
     const varyings = 'varying vec3 paintPosition, paintNormal;\n';
-    shader.vertexShader = varyings + shader.vertexShader.replace('#include <project_vertex>', `
+    shader.uniforms.paintFrame = { value: frame };
+    shader.vertexShader = varyings + 'uniform mat4 paintFrame;\n' + shader.vertexShader.replace('#include <project_vertex>', `
       #include <project_vertex>
-      paintPosition = transformed.${axes};
-      paintNormal = normal.${axes};
+      paintPosition = (paintFrame * vec4(transformed.${axes}, 1.0)).xyz;
+      paintNormal = mat3(paintFrame) * normal.${axes};
     `);
     shader.fragmentShader = varyings + 'uniform mat3 mapTransform;\n' +
       shader.fragmentShader.replace('#include <map_fragment>', `
         vec3 weights = pow(abs(normalize(paintNormal)), vec3(6.0));
         weights /= max(dot(weights, vec3(1.0)), 0.0001);
-        vec2 uvX = (mapTransform * vec3(paintPosition.yz, 1.0)).xy;
-        vec2 uvY = (mapTransform * vec3(paintPosition.xz, 1.0)).xy;
-        vec2 uvZ = (mapTransform * vec3(paintPosition.xy, 1.0)).xy;
+        vec2 uvX = (mapTransform * vec3(paintPosition.${verticalGrain ? 'zy' : 'yz'}, 1.0)).xy;
+        vec2 uvY = (mapTransform * vec3(paintPosition.${verticalGrain ? 'zx' : 'xz'}, 1.0)).xy;
+        vec2 uvZ = (mapTransform * vec3(paintPosition.${verticalGrain ? 'yx' : 'xy'}, 1.0)).xy;
         diffuseColor *= texture2D(map, uvX) * weights.x
                       + texture2D(map, uvY) * weights.y
                       + texture2D(map, uvZ) * weights.z;
@@ -59,9 +61,10 @@ function faceFinish(face: PaintFace, original?: Color, sewnCloth = false) {
   const nativeTexture = map && paintTextures.find(item => item.id === map.name)?.id;
   const nativeKey = material.customProgramCacheKey();
   const floorTint = floorFinishTint(material);
+  const frame = new Matrix4();
   return {
     colour, nativeTexture, floor: Boolean(floorTint),
-    apply(swatch: PaintSwatch | undefined, texture: Texture | null, textureId?: string) {
+    apply(swatch: PaintSwatch | undefined, texture: Texture | null, textureId?: string, sheet?: Matrix4) {
       if (swatch) material.color.set(swatch.colour);
       else material.color.copy(colour);
       original?.copy(material.color); // OCP restores this colour after hover or selection.
@@ -69,9 +72,17 @@ function faceFinish(face: PaintFace, original?: Color, sewnCloth = false) {
       material.vertexColors = (swatch || texture) && !sewnCloth ? false : vertexColors;
       // Sewn surfaces already have texture coordinates in millimetres.
       const project = texture && !nativeTexture && !sewnCloth;
-      const axes = textureId === 'pine' ? grainAxes(face.geometry) : 'xyz';
-      material.onBeforeCompile = project ? projectedMap(material, onBeforeCompile, axes) : onBeforeCompile;
-      material.customProgramCacheKey = project ? () => nativeKey + '/paint-map/' + axes : customProgramCacheKey;
+      const cut = (textureId === 'pine' || textureId === 'wood') && sheet;
+      const axes = !cut && textureId === 'pine' ? grainAxes(face.geometry) : 'xyz';
+      frame.identity();
+      if (cut) {
+        if (!face.geometry.boundingBox) face.geometry.computeBoundingBox();
+        const min = face.geometry.boundingBox!.min;
+        frame.makeTranslation(-min.x, -min.y, -min.z).premultiply(cut);
+      }
+      const verticalGrain = Boolean(cut && textureId === 'wood');
+      material.onBeforeCompile = project ? projectedMap(material, onBeforeCompile, axes, frame, verticalGrain) : onBeforeCompile;
+      material.customProgramCacheKey = project ? () => nativeKey + '/paint-map/' + axes + verticalGrain : customProgramCacheKey;
       if (floorTint) {
         const { r, g, b } = material.color;
         if (!swatch) floorTint.set(1, 1, 1, 1);
@@ -112,7 +123,7 @@ export function createPaintSurface(groups: Record<string, unknown>, groupFor: (p
   type Entry = {
     path: string; target: string; object: Object3D; front: PaintFace; alpha: number; faces: ReturnType<typeof faceFinish>[];
     setFinish(swatch?: PaintSwatch): void;
-    stockTexture?: string; swatch?: PaintSwatch;
+    stockTexture?: string; swatch?: PaintSwatch; sheet?: Matrix4;
   };
   const model: Entry[] = [];
   for (const [path, object] of Object.entries(groups)) {
@@ -158,7 +169,7 @@ export function createPaintSurface(groups: Record<string, unknown>, groupFor: (p
     entry.swatch = swatch;
     entry.setFinish(swatch);
     const texture = textureId ? textureFor(textureId) : null;
-    for (const face of entry.faces) face.apply(swatch, texture, textureId);
+    for (const face of entry.faces) face.apply(swatch, texture, textureId, entry.sheet);
   }
 
   function apply(assignments: Record<string, PaintSwatch>) {
@@ -177,6 +188,20 @@ export function createPaintSurface(groups: Record<string, unknown>, groupFor: (p
   }
   return {
     apply,
+    setGrainFrames(frames: ReadonlyMap<string, Matrix4>) {
+      let changed = false;
+      for (const entry of model) {
+        const sheet = frames.get(entry.path);
+        if (sheet === entry.sheet || (entry.sheet && sheet?.equals(entry.sheet))) continue;
+        entry.sheet = sheet;
+        const texture = entry.swatch?.texture ?? entry.stockTexture;
+        if (texture === 'pine' || texture === 'wood') {
+          finish(entry, entry.swatch, texture);
+          changed = true;
+        }
+      }
+      return changed;
+    },
     sample(path: string, hit?: Intersection): PaintSwatch | undefined {
       const entry = entries.find(item => item.path === path);
       if (entry) {

@@ -14,11 +14,11 @@ The model uses parametric Python geometry built with [build123d](https://github.
 | Bill of materials | Track materials, suppliers, costs and purchases, with categories, filters and totals. |
 | Plan | Break the conversion into nested tasks, with notes, tables and linked purchases. |
 | Cut list | See individual pieces and sheet layouts, allowing for kerf, grain direction and available stock. |
-| Fabric | See the Marlo cutting layout and cut sizes for the three cushion covers. |
+| Fabric | See the Marlo cutting layout and cut sizes for the four cushion covers. |
 | AprilTags | Generate a PDF of unique 36h11 tags, automatically fitted to the selected paper and print dimensions. |
 | Inspiration | Browse photos of Twin Peaks-themed rooms and DIY van interiors. Each photo links to its source. |
 | Jigs → T-Square Track | Inspect the DeWalt saw and the 500 mm track with its 250 mm square fence. Use a slider or drag the handle to plunge, the baseplate to lift, or either runner to slide. |
-| Jigs → Track Saw | Select a 1,220 or 2,500 mm track. Inspect the laminate joints and the two layers of the guide rib. |
+| Jigs → Track Saw | Select a 1,220 or 2,500 mm track. Inspect the laminate joints and the 3 mm aluminium guide rib. |
 | Jigs → Parallel Guide | Adjust the fence for finished strips up to 500 mm wide. Lift the sled to see the guide rib. |
 
 **Jigs** opens a menu. Use Enter or Space to open it. Escape closes it and returns focus to **Jigs**.
@@ -54,6 +54,8 @@ make dev-ui     # Web interface
 ```
 
 Open **http://127.0.0.1:5173**. You can open multiple CAD tabs. Each receives the model and has its own measurement tools.
+On a phone on the same Wi-Fi network, open the **Network** URL printed by `make dev-ui`.
+Vite forwards API requests and the live CAD connection through that address.
 
 Edit the model in `src/campervan/cad/` or change dimensions in the app. Dimension changes rebuild geometry; sliders
 and dragging move the existing model in the browser. The development services reload source changes.

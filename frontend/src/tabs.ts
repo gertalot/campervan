@@ -5,6 +5,7 @@ export const jigs = [
   { slug: 't-square-track', tab: 'jigs/t-square-track', title: 'T-Square Track', prefix: 'sled', storage: 'track-saw' },
   { slug: 'track-saw', tab: 'jigs/track-saw', title: 'Track Saw', prefix: 'long-saw', storage: 'track-saw-long' },
   { slug: 'parallel-guide', tab: 'jigs/parallel-guide', title: 'Parallel Guide', prefix: 'parallel', storage: 'parallel-guide' },
+  { slug: 'bench', tab: 'jigs/bench', title: 'Bench', prefix: 'bench', storage: 'bench' },
 ] as const;
 export type Jig = typeof jigs[number];
 export type Tab = Jig['tab'] | 'cad' | 'scan' | 'bom' | 'plan' | 'cuts' | 'fabric' | 'apriltags' | 'floor-pattern' | 'inspiration';

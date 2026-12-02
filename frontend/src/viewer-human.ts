@@ -10,6 +10,8 @@ export interface HumanViewer extends CameraViewer {
 
 export function createViewerHuman(container: HTMLElement, current: () => HumanViewer | undefined,
   prepare: () => void, save: () => void, orbitTarget: () => number[]) {
+  const pointer = window.matchMedia('(pointer: fine)');
+  const available = () => pointer.matches && typeof container.requestPointerLock === 'function';
   let active = false, frame = 0, lastTime = 0;
   let requesting = false;
   let previousControls = true;
@@ -68,6 +70,7 @@ export function createViewerHuman(container: HTMLElement, current: () => HumanVi
     save();
   }
   function lockFailed() {
+    if (!requesting) return;
     requesting = false;
     setActive(false);
     hint.textContent = 'Could not capture the mouse. Click Human view to try again.';
@@ -75,7 +78,7 @@ export function createViewerHuman(container: HTMLElement, current: () => HumanVi
   }
   function toggle() {
     if (active || requesting) { setActive(false); return; }
-    if (!current()?.ready || button.disabled) return;
+    if (!available() || !current()?.ready || button.disabled) return;
     requesting = true; hint.textContent = help;
     // Must run directly in the click/key gesture; lock acquisition is asynchronous.
     try {
@@ -134,7 +137,7 @@ export function createViewerHuman(container: HTMLElement, current: () => HumanVi
   container.addEventListener('keydown', event => {
     if ((event.target as HTMLElement).closest('input,textarea,select,[contenteditable], [role="menu"]')
       || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.key.toLowerCase() === 'h' && !event.repeat) {
+    if (available() && event.key.toLowerCase() === 'h' && !event.repeat) {
       event.preventDefault(); event.stopImmediatePropagation(); command().run(); return;
     }
     if (!focused() || !arrows.includes(event.key)) return;
@@ -180,11 +183,23 @@ export function createViewerHuman(container: HTMLElement, current: () => HumanVi
   });
   window.addEventListener('blur', () => setActive(false));
   document.addEventListener('visibilitychange', () => { if (document.hidden) setActive(false); });
+  function attach() {
+    if (available()) {
+      container.querySelector('.tcv_cad_toolbar')?.append(tools);
+      container.append(hint);
+    } else {
+      setActive(false);
+      hint.hidden = true;
+      tools.remove();
+      hint.remove();
+    }
+  }
+  pointer.addEventListener('change', attach);
   return {
     isActive: () => active,
-    commands: () => [command()],
+    commands: () => available() ? [command()] : [],
     cancel: () => setActive(false),
     toolChanged(measuring: boolean) { if (measuring) setActive(false); button.disabled = measuring; },
-    attach() { container.querySelector('.tcv_cad_toolbar')?.append(tools); container.append(hint); },
+    attach,
   };
 }

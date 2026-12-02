@@ -351,7 +351,8 @@ Campervan
 │   │   ├── Front support frame
 │   │   └── Fixed slats
 │   └── Cushions
-│       └── Cross seat
+│       ├── Cross seat
+│       └── Sliding door backrest
 └── Cabinet
     ├── Lower module
     │   ├── Frames → posts, rails, cleats and catch blocks
@@ -994,9 +995,11 @@ The cabinet and bed are unchanged. The owner confirms the real bag fits behind t
 spare clearance; the current estimated hatch shape conflicts with that reference above about Z=550 and remains
 to be reconciled. This discrepancy is not evidence that the real bag needs more space.
 
-`cushions.py` builds three foam blocks using the shared 100mm thickness.
+`cushions.py` builds four foam blocks with a common thickness of 100 mm.
 The long seat is 600 × 1280 mm. Its aisle edge is flush with the outer rail face in both bed positions.
 The fixed cross seat is 1070 × 580mm.
+The removable sliding door backrest stands on the wall-side edge of the cross seat.
+It spans the 580 mm seat depth, rises 330 mm above the seat and stays upright during bed conversion.
 The orange backrest is 470 × 1280, retaining its seated bottom elevation and 100mm thickness. Its height follows
 the difference between bed width and long-bench width. The former two green backrests are removed.
 At full conversion, the orange backrest spans X22–492 and the long seat spans X492–1092.
@@ -1023,7 +1026,7 @@ its lower edge. Every orange vertex is constrained above blue's planar upper sur
 the linear half-space condition also separates the triangle interiors. No gravity, velocities, material solver,
 iterations or settling animation remain. `foam-surface.ts` supplies a rounded, seam-smoothed display mesh
 with 25mm XY and 10mm Z spacing. Dimensions in CAD and purchasing data remain nominal.
-The long seat, wall backrest, and cross seat share one paint finish. Their default is Shiraz crushed velvet.
+All four cushions share one paint finish. Their default is Shiraz crushed velvet.
 The texture uses a crop of the product photo. Its ruler gives an approximate repeat of 312mm for the cropped tile.
 The texture follows each cushion as it moves and compresses. Colour and sheen depend on the viewer lighting.
 [Spotlight Landry Crushed Velvet in Shiraz](https://www.spotlightstores.com/en-nz/p/landry-crushed-velvet-upholstery/BP80426843-shiraz)
@@ -1048,8 +1051,8 @@ projection in `campervan.camera` localStorage on viewer notifications and page e
 their visible world height. Before rendering new geometry, it supplies the live camera values, or the saved values
 after a page reload. After render and resize, it restores the exact camera location: perspective framing is encoded
 by camera position, while orthographic zoom is adjusted to preserve the saved world height against the new frustum.
-This removes the renderer's model-bounds-dependent camera rescaling. Initial zoom is 0.65 only without a live or saved
-camera. Notifications during rendering do not overwrite the saved view with intermediate camera state.
+The CAD viewer uses the project's camera position, target and 81° perspective field of view on a first visit.
+Notifications during rendering do not overwrite the saved view with intermediate camera state.
 
 Dimensions rebuild geometry. After `show`, `viewer.py` sends `campervan_motion` with each position parameter's assembly
 paths, axes, travel and published pose. The host retains each group's original translation or rotation and applies an
@@ -1160,7 +1163,9 @@ driven by the shared `floor_surface_z_mm` parameter.
 The cream and brown chevrons continue across the sheet joint and the pump lid.
 The CAD finish and **Floor pattern** drawing share the [pattern artwork](research/red-room-floor-proof.svg) and its transform.
 The reference artwork has a 90° tip and an 80 mm stripe along the pattern axis. The tip angle sets the horizontal
-run of each leg. Rotation turns the whole pattern clockwise about the centre of the cut floor, with the cab at the top.
+run of each leg. The width control measures perpendicular to the stripe edges, to the nearest 0.1 mm.
+The pattern axis spacing equals this width divided by the sine of half the tip angle.
+Rotation turns the whole pattern clockwise about the centre of the cut floor, with the cab at the top.
 Both views use the same three sliders. The browser saves each value locally.
 The drawing gives the tape marks for two pairs of guides on the cut floor, with 1,000 mm between guides in each pair.
 
@@ -1333,7 +1338,10 @@ The other wood colours come from supplier product photos. The viewer applies eac
 including both table positions.
 The floor paint covers the upper faces of the two floor panels and the hatch lid.
 The existing bed slats use the same dressed pine colour as the 40 × 18 mm Pinetrim stock.
-Pine stock also has a grain texture. Its grain follows the longest local axis of each solid.
+Cabinet pieces with a current cut placement and recorded cutting axes use the saved sheet coordinates for wood grain.
+The viewer uses the nominal outline and rotation, so the pattern includes the material lost to each saw cut.
+The grain stays on the piece when a door opens or the cabinet changes sides.
+Pine pieces without this mapping use the longest local axis of the solid.
 The texture uses a single board from a pine scan, with the stain colour removed.
 The selected stock supplies the timber colour. A saved paint finish replaces this default.
 [Coated Pine scan by Charlotte Baglioni and Rico Cilliers, CC0](https://polyhaven.com/a/coated_pine)
@@ -1505,19 +1513,22 @@ The blade marking in the side photo gives 60 teeth. The manual confirms the 184 
 [DeWalt DWE565-XE instruction manual](https://assets.cee.dewalt.global/GLOBALBOM/QS/DWE560/1/Instruction_Manual/EN/DWE560-DWE565-TYP1_XE.pdf)
 
 
-The steel shoe rests directly on two laminate runners. The MDF frame measures 207.5 × 339 mm overall.
+The steel shoe rests directly on two laminate runners. The laminate frame measures 207.5 × 339 mm overall.
 The front and rear rails span the full 207.5 mm width. The two 299 mm side rails fit between them.
-The demonstration uses a 500 mm track. The track and runners use 8 mm laminate.
-The laminate track extends 20 mm beyond the left edge of the sled.
-Two 20 × 3 mm aluminium bars sit one above the other to form the 6 mm guide rib.
-Each bar has a 0.5 mm radius on its four long edges. The sled has 2 mm clearance above the rib and 0.2 mm on each side.
+The demonstration uses a 500 mm track. The track, both runners and all four frame rails use 8 mm click laminate from one pack.
+The laminate track is 180 mm wide. It extends 35.75 mm beyond the non-blade edge of the sled.
+A single 20 × 3 mm aluminium flat bar forms the guide rib.
+The bar has a 0.5 mm radius on its four long edges. The sled has 5 mm clearance above the rib and 0.2 mm on each side.
 Both runners extend the full 339 mm length of the sled. The outer runner covers 56.05 mm from the wide edge of the frame.
-The inner runner extends to the narrow edge of the frame at both ends. These ends support the shoe and both clamp pivots.
-Between Y = 20 and 250.5 mm, the runner is 59.8 mm wide. Its edge clears the blade by 10 mm and the lower guard by 1 mm.
-The 12 mm MDF frame has 0.25 mm clearance on each side of the shoe. The frame width and shoe clearance are trial dimensions.
+The inner runner is one 339 × 131.05 mm piece with a closed slot for the blade and lower guard.
+The slot measures 230.5 × 32 mm overall. Its two 32 mm end holes have centres 198.5 mm apart.
+Both centres lie 35 mm in from the narrow edge of the shoe. Their distances from the rear shoe edge are 36 and 234.5 mm.
+The runner has 59.8 mm of laminate beside the guide rib and 39.25 mm on the opposite side of the slot.
+The track-side slot edge clears the blade teeth by 10 mm and the modelled lower guard by 1 mm at 90°.
+The frame has 0.25 mm clearance on each side of the shoe. The frame width and shoe clearance are trial dimensions.
 The four 40 × 20 × 3 mm aluminium tabs point inward over the steel shoe.
-Each pivot screw enters a flush M6 × 13 mm insert from above. The insert extends 1 mm into the runner.
-The blind hole leaves 7 mm of laminate below each insert.
+Each pivot screw enters a flush M6 × 13 mm insert from above. The insert extends 5 mm into the runner.
+The model leaves 3 mm of laminate below each insert.
 The model shows a smooth insert envelope. The outside diameter and pivot positions are for display only.
 Use the pilot diameter from the insert package. The model shows the hole depth with a flat bottom.
 [Taskmaster flat-surface insert, Bunnings NZ item 0035526](https://www.bunnings.co.nz/taskmaster-m6-x-13mm-screw-in-insert-nut-flat-surfaces-8-pack_p0035526)
@@ -1535,9 +1546,10 @@ The angle ends at the cut line. This gives the aluminium zero nominal clearance 
 [Bunnings NZ, Rapid unequal angle (0191475)](https://www.bunnings.co.nz/rapid-20-x-12-x-1-4mm-x-1m-aluminium-unequal-angle_p0191475)
 
 All jigs use two 75 × 1.5 mm insertion rubber strips under the track. The left strip sits flush with the left track edge.
-The other strip ends at the track side of the blade kerf. The gap between the strips is 16.25 mm.
+The other strip ends at the track side of the blade kerf. The gap between the strips is 32 mm on the T-Square Track
+and both Track Saw lengths. The Parallel Guide has a 30 mm gap.
 On the T-Square Track, each strip has a 20 mm gap for the angle and continues for 100 mm beyond it.
-On the T-Square Track and both Track Saw lengths, the rubber projects 2 mm beyond the 164.25 mm wide laminate.
+The rubber projects 2 mm beyond the laminate on the T-Square Track and both Track Saw lengths.
 [Para Rubber insertion strip, 1.5 × 75 mm](https://pararubber.co.nz/product/rubber-insertion-strip/?attribute_size=1.5mm+x+75mm)
 
 The saw body pivots on the front pin at Y = 258 mm, Z = 23 mm. The baseplate stays on the sled.
@@ -1560,7 +1572,7 @@ A click on the slider sets the position in accordance with the
 Each jig saves its slider positions in this browser. A page reload restores the sliders and the 3D model.
 Track Saw also restores the selected track length.
 
-The **Track Saw** menu item uses the same saw, sled, controls and track cross-section.
+The **Track Saw** menu item uses the same saw, sled and controls. Both track lengths use 180 mm wide laminate.
 Select **1220** or **2500** under **Track length (mm)**.
 The 339 mm sled has 881 mm of fully supported travel on the shorter track and 2,161 mm on the longer track.
 The selector uses native radio buttons for pointer and keyboard access.
@@ -1568,33 +1580,28 @@ The selector uses native radio buttons for pointer and keyboard access.
 
 #### 1,220 mm track
 
-Cut two 610 × 164.25 × 8 mm sections from separate 1,215 × 195 × 8 mm HanWood Hyde Park planks.
+Cut two 610 × 180 × 8 mm sections from separate 1,215 × 195 × 8 mm HanWood Hyde Park planks.
 Keep one matching factory click end on each section. Join the ends and trim the outside ends to the finished length.
 The model represents the click joint with two flat faces at 610 mm.
 [Bunnings NZ, HanWood Hyde Park (8902215)](https://www.bunnings.co.nz/hanwood-2-15m2-8mm-laminate-hyde-park_p8902215)
 
-Cut one continuous 1,220 mm length from each of two 2,000 × 20 × 3 mm Rapid aluminium flat bars.
-Stack the two lengths to form the 6 mm rib. Each bar leaves 780 mm less the cut kerf.
+Cut one 1,220 mm length from a 2,000 × 20 × 3 mm Rapid aluminium flat bar.
+The offcut measures 780 mm less the saw kerf.
 Both rubber strips extend the full track length.
 [Bunnings NZ, Rapid flat bar (0191453)](https://www.bunnings.co.nz/rapid-20-x-3mm-x-2m-aluminium-flat-bar_p0191453)
 
 #### 2,500 mm track
 
 Use a 1,215 mm plank between two 642.5 mm end pieces. Retain the matching factory click ends at each joint.
-Use two 2,000 mm and two 500 mm lengths of the same flat bar. Each layer is 20 mm wide and 3 mm thick.
-
-| Layer, from the rear | First length | Second length | Joint from rear |
-| --- | ---: | ---: | ---: |
-| Lower | 500 mm | 2,000 mm | 500 mm |
-| Upper | 2,000 mm | 500 mm | 2,000 mm |
+Join a 500 mm bar and a 2,000 mm bar end to end. The joint sits 500 mm from the rear.
 
 ### Parallel Guide
 
-Two 827 mm Carbatec double T-tracks run perpendicular to the blade, one at each end of the sled.
+Two 840.75 mm Carbatec double T-tracks run perpendicular to the blade, one at each end of the sled.
 The rails start at the outer laminate edge and extend 660.75 mm beyond the blade-side laminate edge.
 Each upward slot sits on the 8 mm laminate. Each downward slot opens beyond the laminate end for fence attachments.
 The rails have 339.5 mm between their inner faces. This leaves 0.25 mm at each end of the seated 339 mm sled.
-Both layers of the guide rib end flush against those faces. Both rubber strips run the full length of the laminate.
+The guide rib ends flush against those faces. Both rubber strips run the full length of the laminate.
 The blade-side strip sits flush with the blade-side laminate edge. The seated saw shoe is 17.5 mm above the workpiece.
 
 The cross-section follows Carbatec’s end photo. Its 32 × 12 mm envelope and slot dimensions are display estimates.

@@ -13,8 +13,18 @@ export const floorPattern = {
   bandPath: band.getAttribute('d')!,
 };
 
-export interface FloorPatternSettings { rotation: number; stripe: number; angle: number }
-export const defaultFloorPattern: FloorPatternSettings = { rotation: 0, stripe, angle: 90 };
+export interface FloorPatternSettings { rotation: number; stripeWidth: number; angle: number }
+
+// Project the distance along the pattern axis onto the normal to either chevron leg.
+export function measuredStripeWidth(axisSpacing: number, angle: number) {
+  return Number((axisSpacing * Math.sin(angle * Math.PI / 360)).toFixed(1));
+}
+
+export function stripeAxisSpacing({ stripeWidth, angle }: FloorPatternSettings) {
+  return stripeWidth / Math.sin(angle * Math.PI / 360);
+}
+
+export const defaultFloorPattern: FloorPatternSettings = { rotation: 90, stripeWidth: 60, angle: 88 };
 
 // Half the tip angle sets the horizontal run for one unit of rise.
 export function chevronAspect(angle: number) {
@@ -24,8 +34,9 @@ export function chevronAspect(angle: number) {
 // Transform artwork units (one stripe each) to millimetres on the cut floor.
 // Floor coordinates increase to the right and towards the cab. Positive control angles turn clockwise.
 export function floorPatternTransform(settings: FloorPatternSettings, width: number, length: number) {
+  const spacing = stripeAxisSpacing(settings);
   return new DOMMatrix().translate(width / 2, length / 2).rotate(-settings.rotation)
-    .translate(-width / 2, -length / 2).scale(settings.stripe * chevronAspect(settings.angle), settings.stripe);
+    .translate(-width / 2, -length / 2).scale(spacing * chevronAspect(settings.angle), spacing);
 }
 
 export function floorPatternTile(id: string, aspect = 1) {

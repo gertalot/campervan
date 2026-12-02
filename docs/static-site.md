@@ -22,6 +22,11 @@ The exporter reuses a matching model cache or builds the geometry offline. It st
 The saved project includes all three mannequin poses, their individual visibility and the group's visibility.
 An export starts with that configuration. Visitor changes stay in browser storage and do not update the project.
 
+On a first visit, the CAD camera opens in perspective with an 81° vertical field of view.
+The scan starts at 30% opacity and the vehicle body at 0%. The viewer hides the wheel arches.
+The floor pattern starts at 90° rotation with 60 mm stripes and an 88° tip angle.
+On later visits, the viewer uses the visitor’s saved settings.
+
 ## Included controls
 
 Visitors can move the camera, toggle visibility, adjust mannequins and operate sliders or drag moving parts.

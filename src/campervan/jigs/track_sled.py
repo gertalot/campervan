@@ -3,7 +3,7 @@
 from math import floor
 from typing import Any
 
-from build123d import Axis, Color, Compound, Face, Location, Plane, RegularPolygon, Solid
+from build123d import Axis, Color, Compound, Face, Location, Plane, RegularPolygon, SlotOverall, Solid
 
 from campervan.jigs import JigSpec, ParallelGuideSpec, TrackSpec, rip_fence
 from campervan.jigs.track_saw import (
@@ -13,6 +13,7 @@ from campervan.jigs.track_saw import (
     KERF,
     LOWER_GUARD,
     MAX_CUT,
+    OPENING_NEAR,
     PLUNGE_HEAD,
     SHOE_LENGTH,
     SHOE_WIDTH,
@@ -25,7 +26,7 @@ from campervan.jigs.track_saw import (
     side_outline,
 )
 
-MDF_THICKNESS, LAMINATE_THICKNESS = 12.0, 8.0
+LAMINATE_THICKNESS = 8.0
 FRAME_WIDTH, FIT = 20.0, 0.25
 INSERT_LENGTH = 13.0
 # Smooth display envelope. Its diameter is not a pilot-hole specification.
@@ -41,7 +42,7 @@ SIDE_GAP = 0.2
 TRACK_TOP = -LAMINATE_THICKNESS
 CUT_EDGE = BLADE_X - KERF / 2
 FENCE_SIDE_TOOTH = CUT_EDGE + KERF
-TRACK_LEFT = FRAME_LEFT - 20.0
+TRACK_WIDTH = 180.0
 GRIP_WIDTH, GRIP_THICKNESS = 75.0, 1.5
 GRIP_OVERHANG = 2.0
 ANGLE_RETURN, ANGLE_DROP, ANGLE_WALL, ANGLE_LENGTH = 20.0, 12.0, 1.4, 250.0
@@ -49,14 +50,13 @@ FENCE_SETBACK = 100.0  # From the far end of the track to the end of the horizon
 BOARD_BOTTOM = TRACK_TOP - LAMINATE_THICKNESS
 
 ALUMINIUM = Color(0.74, 0.77, 0.79)
-MDF = Color(0.64, 0.50, 0.34)
 ZINC = Color(0.72, 0.71, 0.63)
 LAMINATE = Color(0.68, 0.48, 0.31)
 RUNNER = Color(0.52, 0.35, 0.21)
 RUBBER = Color(0.16, 0.17, 0.18)
 
 SLED = "Sled"
-FRAME = "MDF frame"
+FRAME = "Laminate frame"
 RUNNERS = "Guide runners"
 SAW = "DeWalt DWE565-XE"
 CLAMPS = "Clamp tabs"
@@ -81,16 +81,11 @@ def square_fence(end_y: float) -> Solid:
 
 def guide_rib(pieces_from_rear: tuple[float, ...], y: float) -> Compound:
     bars = []
-    for layer, (label, pieces) in enumerate((
-        ("Lower bar", pieces_from_rear), ("Upper bar", pieces_from_rear[::-1]),
-    )):
-        bar_y = y
-        for piece in pieces:
-            rail = box_at(RAIL_X, bar_y, TRACK_TOP + layer * BAR_HEIGHT, BAR_WIDTH, piece, BAR_HEIGHT)
-            rail = rail.fillet(0.5, rail.edges().filter_by(Axis.Y))
-            name = f"{label} – {piece} mm" if len(pieces) > 1 else label
-            bars.append(named(rail, name, ALUMINIUM))
-            bar_y += piece
+    for length in pieces_from_rear:
+        rail = box_at(RAIL_X, y, TRACK_TOP, BAR_WIDTH, length, BAR_HEIGHT)
+        rail = rail.fillet(0.5, rail.edges().filter_by(Axis.Y))
+        bars.append(named(rail, f"{length:g} mm flat bar", ALUMINIUM))
+        y += length
     return Compound(label="Guide bar", children=bars)
 
 
@@ -99,7 +94,7 @@ def guide_rib(pieces_from_rear: tuple[float, ...], y: float) -> Compound:
 DOUBLE_HALF_WIDTH, DOUBLE_HEIGHT = 16.0, 12.0
 
 
-def double_t_track(inner_y: float, outward: int, length: float) -> Solid:
+def double_t_track(left: float, inner_y: float, outward: int, length: float) -> Solid:
     half, height = DOUBLE_HALF_WIDTH, DOUBLE_HEIGHT
     # Walk around the material: the first slot opens up, the second opens down.
     slot_side = [(0, height), (3, height), (3, height - 2), (1.6, height - 2),
@@ -108,57 +103,59 @@ def double_t_track(inner_y: float, outward: int, length: float) -> Solid:
                  (half - 3, height)]
     perimeter = [*slot_side, (2 * half, height),
                  *((2 * half - s, height - z) for s, z in slot_side), (0, 0)]
-    profile = side_outline(TRACK_LEFT, [(inner_y + outward * s, TRACK_TOP + z) for s, z in perimeter])
+    profile = side_outline(left, [(inner_y + outward * s, TRACK_TOP + z) for s, z in perimeter])
     return Solid.extrude(Face(profile), (length, 0, 0))
 
 
-def grip_strips(y: float, length: float, suffix: str = "") -> list[Solid]:
+def grip_strips(left: float, y: float, length: float, suffix: str = "") -> list[Solid]:
     strips = []
-    for x, label in ((TRACK_LEFT, "Outer grip strip"), (CUT_EDGE - GRIP_WIDTH, "Trimmed edge strip")):
+    for x, label in ((left, "Outer grip strip"), (CUT_EDGE - GRIP_WIDTH, "Trimmed edge strip")):
         strip = box_at(x, y, BOARD_BOTTOM - GRIP_THICKNESS, GRIP_WIDTH, length, GRIP_THICKNESS)
         strips.append(named(strip, label + suffix, RUBBER))
     return strips
 
 
-def parallel_track(spec: ParallelGuideSpec) -> Compound:
-    gap = SLED_LENGTH + 2 * FIT
-    rear = FRAME_REAR - FIT
-    board_length = gap + 2 * DOUBLE_HALF_WIDTH
-    board_y = rear - DOUBLE_HALF_WIDTH
-    board = box_at(TRACK_LEFT, board_y, BOARD_BOTTOM,
-                   CUT_EDGE - TRACK_LEFT, board_length, LAMINATE_THICKNESS)
-    return Compound(label="Track", children=[
-        named(board, "Laminate base", LAMINATE),
-        *grip_strips(board_y, board_length),
-        guide_rib((gap,), rear),
-        named(double_t_track(rear, -1, spec.cross_rail_length), "Rear double T-track", ALUMINIUM),
-        named(double_t_track(rear + gap, 1, spec.cross_rail_length), "Front double T-track", ALUMINIUM),
-        rip_fence.rip_fence(rear - 1.5 * DOUBLE_HALF_WIDTH, rear + gap + 1.5 * DOUBLE_HALF_WIDTH,
-                            FENCE_SIDE_TOOTH + rip_fence.INITIAL_WIDTH, TRACK_TOP),
-    ])
-
-
-def guide_track(spec: TrackSpec) -> Compound:
-    x, y = TRACK_LEFT, FRAME_REAR
-    length = spec.length
+def guide_track(spec: JigSpec) -> Compound:
     parts: list[Solid | Compound] = []
-    board_y = y
-    for i, section in enumerate(spec.board_lengths, start=1):
-        board = box_at(x, board_y, BOARD_BOTTOM, CUT_EDGE - GRIP_OVERHANG - x, section, LAMINATE_THICKNESS)
-        label = f"{section} mm laminate track"
-        if len(spec.board_lengths) > 1:
-            label += f" section {i}"
-        parts.append(named(board, label, LAMINATE))
-        board_y += section
-    if spec.t_square:
-        fence_end = y + length - FENCE_SETBACK
-        parts.append(named(square_fence(fence_end), "250 mm square fence", ALUMINIUM))
-        parts.extend(grip_strips(y, fence_end - ANGLE_RETURN - y))
-        parts.extend(grip_strips(fence_end, FENCE_SETBACK, " (far end)"))
+    if isinstance(spec, ParallelGuideSpec):
+        left = CUT_EDGE - TRACK_WIDTH
+        bar_y = FRAME_REAR - FIT
+        gap = SLED_LENGTH + 2 * FIT
+        board_y = bar_y - DOUBLE_HALF_WIDTH
+        sections = (gap + 2 * DOUBLE_HALF_WIDTH,)
+        bars = (gap,)
+        for end, inner_y, outward in (("Rear", bar_y, -1), ("Front", bar_y + gap, 1)):
+            rail = double_t_track(left, inner_y, outward, spec.cross_rail_length)
+            parts.append(named(rail, f"{end} double T-track", ALUMINIUM))
+        parts.append(rip_fence.rip_fence(
+            bar_y - 1.5 * DOUBLE_HALF_WIDTH, bar_y + gap + 1.5 * DOUBLE_HALF_WIDTH,
+            FENCE_SIDE_TOOTH + rip_fence.INITIAL_WIDTH, TRACK_TOP,
+        ))
     else:
-        parts.extend(grip_strips(y, length))
-    parts.append(guide_rib(spec.lower_bar_lengths, y))
-    return Compound(label="Track", children=parts)
+        left = CUT_EDGE - GRIP_OVERHANG - TRACK_WIDTH
+        board_y = bar_y = FRAME_REAR
+        sections = spec.board_lengths
+        bars = spec.bar_lengths
+
+    length = sum(sections)
+    if isinstance(spec, TrackSpec) and spec.t_square:
+        fence_end = board_y + length - FENCE_SETBACK
+        parts.append(named(square_fence(fence_end), "250 mm square fence", ALUMINIUM))
+        parts.extend(grip_strips(left, board_y, fence_end - ANGLE_RETURN - board_y))
+        parts.extend(grip_strips(left, fence_end, FENCE_SETBACK, " (far end)"))
+    else:
+        parts.extend(grip_strips(left, board_y, length))
+    parts.append(guide_rib(bars, bar_y))
+
+    boards = []
+    for i, section in enumerate(sections, start=1):
+        board = box_at(left, board_y, BOARD_BOTTOM, TRACK_WIDTH, section, LAMINATE_THICKNESS)
+        label = "Laminate base" if isinstance(spec, ParallelGuideSpec) else f"{section} mm laminate track"
+        if len(sections) > 1:
+            label += f" section {i}"
+        boards.append(named(board, label, LAMINATE))
+        board_y += section
+    return Compound(label="Track", children=[*boards, *parts])
 
 
 def socket_screw() -> Solid:
@@ -173,26 +170,25 @@ def build_track_assembly(spec: JigSpec) -> Compound:
     outer = box_at(FRAME_LEFT, FRAME_REAR, TRACK_TOP, RAIL_X - SIDE_GAP - FRAME_LEFT, SLED_LENGTH, LAMINATE_THICKNESS)
     inner_left = RAIL_X + BAR_WIDTH + SIDE_GAP
     inner = box_at(inner_left, FRAME_REAR, TRACK_TOP, FRAME_OFFSET - inner_left, SLED_LENGTH, LAMINATE_THICKNESS)
-    # Keep full-width ends under the shoe corners and the two narrow-side pivots.
-    # The middle edge clears the photo-based guard shell by 1 mm.
-    relief_x = CUT_EDGE - 10
-    relief_rear, relief_front = 20.0, SHOE_LENGTH - 48
-    inner -= box_at(
-        relief_x, relief_rear, TRACK_TOP, FRAME_OFFSET - relief_x, relief_front - relief_rear, LAMINATE_THICKNESS
-    )
+    # Keep 10 mm from the teeth on the track side. Align the other side with the shoe opening.
+    slot_left, slot_right = CUT_EDGE - 10, -OPENING_NEAR
+    slot_rear, slot_front = 20.0, SHOE_LENGTH - 48
+    slot = SlotOverall(slot_front - slot_rear, slot_right - slot_left, rotation=90)
+    centre = Location(((slot_left + slot_right) / 2, (slot_rear + slot_front) / 2, TRACK_TOP))
+    inner -= Solid.extrude(slot.faces()[0], (0, 0, LAMINATE_THICKNESS)).moved(centre)
     runner_parts = {"wide side": outer, "narrow side": inner}
 
     members, inserts, clamps = [], [], []
     side_length = SHOE_LENGTH + 2 * FIT
     for side, x in (("Wide", FRAME_LEFT), ("Narrow", FIT)):
-        rail = box_at(x, -FIT, 0, FRAME_WIDTH, side_length, MDF_THICKNESS)
-        members.append(named(rail, f"{side} side rail", MDF))
+        rail = box_at(x, -FIT, 0, FRAME_WIDTH, side_length, LAMINATE_THICKNESS)
+        members.append(named(rail, f"{side} side rail", LAMINATE))
 
-    seat_floor = MDF_THICKNESS - INSERT_LENGTH
+    seat_floor = LAMINATE_THICKNESS - INSERT_LENGTH
     screw = socket_screw()
-    pivot_tip = MDF_THICKNESS + TAB_THICKNESS - SCREW_LENGTH
+    pivot_tip = LAMINATE_THICKNESS + TAB_THICKNESS - SCREW_LENGTH
     for end, y, inward in CLAMP_ENDS:
-        rail = box_at(FRAME_LEFT, y, 0, FRAME_OFFSET - FRAME_LEFT, FRAME_WIDTH, MDF_THICKNESS)
+        rail = box_at(FRAME_LEFT, y, 0, FRAME_OFFSET - FRAME_LEFT, FRAME_WIDTH, LAMINATE_THICKNESS)
         cy = y + FRAME_WIDTH / 2
         for side, cx, _ in CLAMP_SIDES:
             axis = Plane(origin=(cx, cy, seat_floor))
@@ -205,10 +201,10 @@ def build_track_assembly(spec: JigSpec) -> Compound:
 
             pressure_y = inward * (TAB_LENGTH - 2 * TAB_END_MARGIN)
             tab_y = min(0.0, pressure_y) - TAB_END_MARGIN
-            tab = box_at(-TAB_WIDTH / 2, tab_y, MDF_THICKNESS, TAB_WIDTH, TAB_LENGTH, TAB_THICKNESS)
-            tab -= Solid.make_cylinder(3.3, TAB_THICKNESS, Plane(origin=(0, 0, MDF_THICKNESS)))
+            tab = box_at(-TAB_WIDTH / 2, tab_y, LAMINATE_THICKNESS, TAB_WIDTH, TAB_LENGTH, TAB_THICKNESS)
+            tab -= Solid.make_cylinder(3.3, TAB_THICKNESS, Plane(origin=(0, 0, LAMINATE_THICKNESS)))
             # Show the tapped hole at the major diameter, like the insert bore.
-            tab -= Solid.make_cylinder(3, TAB_THICKNESS, Plane(origin=(0, pressure_y, MDF_THICKNESS)))
+            tab -= Solid.make_cylinder(3, TAB_THICKNESS, Plane(origin=(0, pressure_y, LAMINATE_THICKNESS)))
             clamp = Compound(label=label, children=[
                 named(tab, "Aluminium tab", ALUMINIUM),
                 named(screw.moved(Location((0, 0, pivot_tip))), "M6 × 15 pivot screw", BLACK),
@@ -216,7 +212,7 @@ def build_track_assembly(spec: JigSpec) -> Compound:
             ])
             clamp.location = Location((cx, cy, 0))
             clamps.append(clamp)
-        members.append(named(rail, f"{end} rail", MDF))
+        members.append(named(rail, f"{end} rail", LAMINATE))
 
     frame = Compound(label=FRAME, children=[*members, Compound(label="Taskmaster inserts 0035526", children=inserts)])
     runners = Compound(
@@ -227,7 +223,7 @@ def build_track_assembly(spec: JigSpec) -> Compound:
         ],
     )
     sled = Compound(label=SLED, children=[runners, frame, Compound(label=CLAMPS, children=clamps), build_track_saw()])
-    track = parallel_track(spec) if isinstance(spec, ParallelGuideSpec) else guide_track(spec)
+    track = guide_track(spec)
     return Compound(label=spec.title, children=[track, sled])
 
 
@@ -269,7 +265,7 @@ def sled_motions(spec: JigSpec) -> dict[str, Any]:
             clamp = f"{sled}/{CLAMPS}/{end} {side}"
             for path, kind, closed, released in (
                 (clamp, "rotation", 0, -90 * inward * along_frame),
-                (f"{clamp}/{PRESSURE_SCREW}", "translation", STEEL, MDF_THICKNESS + FIT),
+                (f"{clamp}/{PRESSURE_SCREW}", "translation", STEEL, LAMINATE_THICKNESS + FIT),
             ):
                 saw_lift_tracks.append({
                     "path": path, "axis": "z", "kind": kind, "interpolation": "step",
@@ -294,7 +290,7 @@ def sled_motions(spec: JigSpec) -> dict[str, Any]:
         )
     else:
         fence = f"/{spec.title}/Track/{rip_fence.RIP_FENCE}"
-        end_x = TRACK_LEFT + spec.cross_rail_length
+        end_x = CUT_EDGE - TRACK_WIDTH + spec.cross_rail_length
         max_width = floor(end_x - FENCE_SIDE_TOOTH - rip_fence.THICKNESS - rip_fence.HEAD_LENGTH)
         width = motion("Move fence", [fence], [{"path": fence, "axis": "x", "travel": max_width}])
         width["position"] = 100 * rip_fence.INITIAL_WIDTH / max_width

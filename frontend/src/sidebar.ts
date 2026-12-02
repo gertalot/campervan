@@ -1,3 +1,34 @@
+import { onTab } from './tabs';
+
+export function setupSidebarToggle(button: HTMLButtonElement) {
+  let sidebar: HTMLElement | null = null;
+  function setOpen(open: boolean) {
+    sidebar?.classList.toggle('sidebar-open', open);
+    button.setAttribute('aria-expanded', String(open));
+  }
+  onTab(() => {
+    setOpen(false);
+    sidebar = document.querySelector('.cad-workspace:not([hidden]):not([inert]) > aside');
+    button.hidden = !sidebar;
+    if (sidebar) button.setAttribute('aria-controls', sidebar.id);
+    else button.removeAttribute('aria-controls');
+  });
+  button.onclick = () => {
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    setOpen(open);
+    if (open && sidebar) {
+      sidebar.tabIndex = -1;
+      sidebar.focus();
+    }
+  };
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.key !== 'Escape' || !sidebar?.classList.contains('sidebar-open')) return;
+    setOpen(false);
+    button.focus();
+  });
+  window.matchMedia('(max-width: 800px)').addEventListener('change', () => setOpen(false));
+}
+
 /** Both model pages use the same sidebar width. */
 export function setupSidebarResize(handles: NodeListOf<HTMLElement>) {
   const storageKey = 'campervan.sidebar.width';

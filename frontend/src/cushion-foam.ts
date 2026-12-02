@@ -37,7 +37,7 @@ function seatedDent(human: Object3D | null, seat: Box3) {
 }
 
 /** One direct geometry update per pose. No physics, gravity, inertia or settling. */
-export function createCushionFoam(seat: Object3D, back: Object3D, crossSeat: Object3D,
+export function createCushionFoam(seat: Object3D, back: Object3D, crossSeat: Object3D, doorBack: Object3D | undefined,
   onChange: () => void, inCoordinates: (operation: () => void) => void) {
   const velvet = new TextureLoader().load(shirazVelvet.image, onChange);
   velvet.name = shirazVelvet.id;
@@ -47,6 +47,8 @@ export function createCushionFoam(seat: Object3D, back: Object3D, crossSeat: Obj
   const blue = createFoamSkin(seat, velvet), orange = createFoamSkin(back, velvet);
   const cross = createFoamSkin(crossSeat, velvet);
   cross.draw(() => {});
+  const door = doorBack && createFoamSkin(doorBack, velvet);
+  door?.draw(() => {});
   const size = blue.localBounds.getSize(new Vector3());
 
   function update(human: Object3D | null, lidPercent: number) {
@@ -97,6 +99,6 @@ export function createCushionFoam(seat: Object3D, back: Object3D, crossSeat: Obj
     bounds: () => blue.bounds(),
     mattressBounds: () => blue.bounds().union(orange.bounds()).union(cross.bounds()),
     deform(human: Object3D | null, lidPercent = 0) { inCoordinates(() => update(human, lidPercent)); },
-    dispose() { blue.dispose(); orange.dispose(); cross.dispose(); velvet.dispose(); },
+    dispose() { blue.dispose(); orange.dispose(); cross.dispose(); door?.dispose(); velvet.dispose(); },
   };
 }

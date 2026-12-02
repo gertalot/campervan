@@ -7,7 +7,10 @@
     <link rel="icon" href="data:," />
   </head>
   <body>
-    <header><h1>Campervan CAD</h1><nav aria-label="Project views">
+    <header><button type="button" id="sidebar-toggle" aria-label="Model controls" title="Model controls" aria-expanded="false" hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round"><path d="M3 6h18 M3 12h18 M3 18h18"/></svg>
+    </button><h1>Campervan CAD</h1><nav aria-label="Project views">
       <div class="project-tabs" role="tablist" aria-label="Project views">
       <button id="cad-tab" aria-controls="cad-panel" aria-pressed="true">CAD</button>
       <button id="bom-tab" aria-controls="bom-panel" aria-pressed="false">Bill of materials</button>
@@ -33,7 +36,7 @@
             </div>
           </div>
           <div id="cad-floor-rotation"></div>
-          <div id="cad-floor-stripe"></div>
+          <div id="cad-floor-stripeWidth"></div>
           <div id="cad-floor-angle"></div>
         </div>
         <fieldset id="camera-controls" class="camera-controls">
@@ -109,12 +112,12 @@
     <section id="apriltags-panel" aria-label="AprilTag PDF generator" hidden></section>
     <section id="floor-pattern-panel" aria-label="Floor pattern drawing" hidden></section>
     <section id="inspiration-panel" aria-label="Interior inspiration" hidden></section>
-    <template id="track-saw-page">
+    <template id="jig-page">
     <section class="cad-workspace" hidden>
-      <aside aria-label="Saw model controls">
+      <aside aria-label="Model controls">
         <h2></h2>
-        <p class="dimension-hint">DeWalt DWE565-XE</p>
-        <fieldset class="track-length"><legend>Track length (mm)</legend>
+        <p data-jig="saw" class="dimension-hint">DeWalt DWE565-XE</p>
+        <fieldset data-jig="saw" class="track-length"><legend>Track length (mm)</legend>
           <div class="segmented-choice">
             <label><input type="radio" name="track-length" value="track-saw" checked /><span>1220</span></label>
             <label><input type="radio" name="track-length" value="track-saw-2500" /><span>2500</span></label>
@@ -122,15 +125,16 @@
         </fieldset>
         <fieldset><legend>Position</legend>
           <div class="jig-motions"></div>
-          <p class="dimension-hint">Drag the motor or handle to plunge. Zero depth is the top surface of the workpiece.
+          <p data-jig="bench" class="dimension-hint">Drag the folding half or use the slider. At 180°, the two frames face each other.</p>
+          <p data-jig="saw" class="dimension-hint">Drag the motor or handle to plunge. Zero depth is the top surface of the workpiece.
             Drag the baseplate to lift the saw. Drag the frame to lift both parts.
             <span data-slide-hint hidden>Drag either runner to slide along the track.</span></p>
         </fieldset>
         <fieldset class="camera-controls"><legend>Camera</legend></fieldset>
         <fieldset class="model-visibility"><legend>Visibility</legend><ul class="jig-parts"></ul></fieldset>
-        <details class="jig-dimensions"><summary>Model dimensions</summary>
+        <details data-jig="saw" class="jig-dimensions"><summary>Model dimensions</summary>
           <dl>
-            <dt>Finished laminate width</dt><dd data-laminate-width>164.25 mm. The rubber projects 2 mm to mark the cut line.</dd>
+            <dt>Finished laminate width</dt><dd data-laminate-width>—</dd>
             <dt>Track underside</dt><dd>Two 75 × 1.5 mm Para Rubber insertion strips. One sits flush with the left edge.
               The other sits flush with the track side of the blade.</dd>
             <dt>Baseplate</dt><dd>167 × 298.5 × 4 mm</dd>
@@ -139,21 +143,22 @@
             <dt>Blade centre from right edge</dt><dd>40 mm assumed</dd>
             <dt>Opening from right edge</dt><dd>19–85 mm</dd>
             <dt>Rear anchor from right edge</dt><dd>29–92 mm</dd>
-            <dt>Shoe support</dt><dd>Two 8 mm laminate runners support the shoe and the 12 mm MDF frame</dd>
+            <dt>Track, runners and frame</dt><dd>8 mm click laminate from one pack. The saw shoe rests on the two runners.</dd>
+            <dt>Inner runner slot</dt><dd>230.5 × 32 mm through the laminate, with a round hole at each end</dd>
+            <dt>Guide rib</dt><dd>20 × 3 mm aluminium flat bar with 5 mm clearance above it</dd>
             <dt>Tab pivots</dt><dd>Four Taskmaster M6 × 13 mm inserts (0035526)</dd>
             <dt>Clamp screws</dt><dd>One M6 × 15 mm pressure screw per tab, 26 mm from the pivot</dd>
-            <dt>Insert depth into runner</dt><dd>1 mm, with 7 mm below each insert</dd>
+            <dt>Insert depth into runner</dt><dd>5 mm, with 3 mm below each insert</dd>
           </dl>
           <p data-stock="t-square-track" hidden>The saw-facing surface of the 250 mm square fence sits 120 mm from the far end of the track.
             The 12 mm leg stands vertically with its outer face toward the saw.
             The 20 mm leg lies flat under the laminate and extends away from the saw.</p>
-          <p data-stock="track-saw" hidden>The 1,220 mm track uses two 610 × 164.25 × 8 mm laminate sections.
-            Their factory click ends meet in the middle. Cut one 1,220 mm length from each 2 m aluminium bar.
-            Each offcut measures 780 mm less the saw kerf.</p>
+          <p data-stock="track-saw" hidden>The 1,220 mm track uses two 610 × 180 × 8 mm laminate sections.
+            Their factory click ends meet in the middle. Cut one 1,220 mm length from a 2 m aluminium bar.
+            The offcut measures 780 mm less the saw kerf.</p>
           <p data-stock="track-saw-2500" hidden>The laminate lengths are 642.5, 1,215 and 642.5 mm.
-            From the rear, the lower aluminium layer starts with 500 mm and ends with 2,000 mm.
-            The upper layer starts with 2,000 mm and ends with 500 mm.</p>
-          <p data-stock="parallel-guide" hidden>Two 827 mm double T-tracks run across the ends of the sled.
+            The 500 mm aluminium bar meets the 2,000 mm bar at a butt joint 500 mm from the rear.</p>
+          <p data-stock="parallel-guide" hidden>Two 840.75 mm double T-tracks run across the ends of the sled.
             The upper slots sit on the laminate. The lower slots open beyond its ends.
             The 339 mm sled has 0.25 mm clearance at each end. The rail cross-section is approximate.
             Move fence shows the finished strip width, from 0.0 to 500.0 mm. At zero, the track-to-fence gap is 2.0 mm.</p>
@@ -165,11 +170,14 @@
             In the model, the gearbox touches the inner runner when the blade extends 55 mm below the shoe.
             At full depth, the modelled upper guard intersects the runner and track.</p>
         </details>
+        <p data-jig="bench">Each half has a 1,500 × 500 × 12 mm plywood top and a 19 × 89 mm timber frame.
+          A piano hinge joins the frames along the underside of the centre seam.
+          <a href="https://www.thisiscarpentry.com/2010/09/24/jobsite-work-table/">Jobsite Work Table</a></p>
         <p class="feedback" role="status"></p>
       </aside>
       <div class="sidebar-resizer" role="separator" tabindex="0" aria-label="Sidebar width"
         aria-orientation="vertical"></div>
-      <div class="model-viewport" aria-label="Interactive circular saw model"></div>
+      <div class="model-viewport" aria-label="Interactive jig model"></div>
     </section>
     </template>
     </main>

@@ -29,6 +29,13 @@ registered Z0 datum. The cabinet roof profiles reference the registered van ceil
   You can also set its position with the flap slider. At 100% the flap sits slightly below horizontal.
   Hide **Cabinet → Skin** to see the wall-side view of the linkage.
 - Resize the sidebar by dragging its right edge. Collapse groups by clicking their headings.
+- On screens up to 800 px wide, the CAD and jig sidebars start closed. Tap the round **Model controls** button at the
+  top left to open or close the sidebar. Escape also closes it. The button reports its expanded state and has a 44 px
+  touch target. [Disclosure pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/)
+  [Target size guidance](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
+- Swipe up or down to scroll the open sidebar. Drag a slider left or right to change its value.
+  [Reflow guidance](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
+  [Touch gesture directions](https://developer.mozilla.org/en-US/docs/Web/CSS/touch-action)
 
 The browser remembers the camera, visibility and sidebar choices. Use the viewer toolbar to reset or refit the camera.
 
@@ -177,7 +184,11 @@ With the colour scan visible, click the timber ceiling to apply one colour or te
 Undo the first ceiling paint change to restore its timber colour.
 Paint choices and favourite swatches are saved with the project.
 
-The toolbar's person icon enables **Human view** (**H**, also in the right-click menu). It switches to perspective,
+The viewer offers **Human view** when the primary pointer is precise and the browser supports mouse capture.
+Devices that use touch as their primary input hide the person icon.
+[Pointer types](https://www.w3.org/TR/mediaqueries-4/#pointer) · [Mouse capture](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestPointerLock)
+
+Select the person icon, press **H**, or choose **Human view** from the right-click menu. It switches to perspective,
 preserving your position and field of view. It captures and hides the pointer; move the mouse to look around without
 holding a button or reaching a window edge.
 **Up/Down** moves forward/back along your view's horizontal heading, keeping the current height even when looking
@@ -324,13 +335,14 @@ Use **Save drawing** for sheet SVGs, **Export cut list** for CSV and **Print** f
 
 Use **Floor pattern** after you cut the plywood. Put both sheets and the hatch lid in their fitted positions.
 Adjust **Stripe width**, **Chevron tip angle** and **Floor pattern rotation**. The drawing and CAD floor share these settings.
-The tip angle is the inside angle at the point of the V. It starts at 90°. A larger angle opens the V.
-The stripe width is measured along the pattern axis. The repeat drawing also gives the width square across the tape edges.
+The tip angle is the inside angle at the point of the V. It starts at 88°. A larger angle opens the V.
+Set **Stripe width** to the distance perpendicular to the tape edges. Changing the tip angle keeps this width constant.
+The repeat drawing also gives the spacing along the pattern axis.
 
 Draw the two fore–aft guides 500 mm either side of the floor centre. Draw the two transverse guides
 500 mm ahead of and behind the centre. Read the mark spacing below the drawing for each pair of guides.
 Use the table to locate the first pair of tape edges. The thin magenta lines connect marks on the guides.
-Follow the thick magenta lines along the brown stripe. Place the tape on the cream side of each edge.
+The thick magenta lines mark both edges of the cream band. Place the masking tape between them.
 
 The controls use the app’s labelled range slider with keyboard adjustment and a value in degrees or millimetres.
 [W3C slider guidance](https://www.w3.org/WAI/ARIA/apg/patterns/slider/)

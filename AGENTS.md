@@ -3,6 +3,8 @@
 This is Gert's personal hobby project. Gert is its only user and developer. It runs locally and will never be
 deployed. The software stakes are low; keep the code, tooling and development process simple.
 
+Use only `trade.bunnings.co.nz` for all Bunnings links in responses and project files.
+
 ## What we're building
 
 - [Project architecture](docs/ARCHTECTURE.md): the local Python CAD system and intended workflow.

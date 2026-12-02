@@ -109,7 +109,9 @@ export function setupVisibility(
   if (localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(rules));
   if (!localStorage.getItem(key)) {
     for (const [name, paths] of Object.entries(categories)) {
-      for (const path of paths) rules[path] = localStorage.getItem(`campervan.visibility.${name}`) !== 'false';
+      const saved = localStorage.getItem(`campervan.visibility.${name}`);
+      const visible = saved === null ? name !== 'wheelArches' : saved !== 'false';
+      for (const path of paths) rules[path] = visible;
     }
   }
 

@@ -111,6 +111,7 @@ def main() -> None:
         environment = dict(os.environ)
         environment.update(
             CAMPERVAN_API_TARGET=f"http://{settings.api_host}:{settings.api_port}",
+            CAMPERVAN_VIEWER_TARGET=f"ws://{settings.viewer_host}:{settings.viewer_port}",
             CAMPERVAN_UI_HOST=settings.ui_host,
             CAMPERVAN_UI_PORT=str(settings.ui_port),
         )
